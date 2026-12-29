@@ -16,14 +16,19 @@
 (async()=>{
  try{
   const parts=await Promise.all(Array.from({length:7},(_,i)=>
-   fetch('./data/part-'+String(i+1).padStart(2,'0')+'.txt?v=09')
+   fetch('./data/part-'+String(i+1).padStart(2,'0')+'.txt?v=10')
     .then(r=>{if(!r.ok)throw new Error('Game data load failed: '+r.status);return r.text();})
   ));
   const encoded=parts.join('').trim();
   const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   if(!('DecompressionStream' in window))throw new Error('Is browser mein gzip decompression available nahi.');
   const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const html=await new Response(stream).text();
+  let html=await new Response(stream).text();
+  const patch=(oldText,newText,label)=>{if(!html.includes(oldText))throw new Error('Speed update mismatch: '+label);html=html.replace(oldText,newText);};
+  patch('Shift run · Esc mouse unlock','Shift sprint · Double-tap Shift turbo boost (2.4s) · Esc mouse unlock','controls');
+  patch('const keys={};','const keys={};\nlet lastShiftTap=0,turboUntil=0;','shift state');
+  patch('const swim=inLake(player.pos.x,player.pos.z)&&!player.inside;const sprint=keys.ShiftLeft||keys.ShiftRight;const speed=swim?(sprint?3.3:2.35):(sprint?8.5:5.65);','const swim=inLake(player.pos.x,player.pos.z)&&!player.inside;const sprint=keys.ShiftLeft||keys.ShiftRight;const turbo=performance.now()<turboUntil;const speed=swim?(turbo?6.0:(sprint?4.2:3.0)):(turbo?15.5:(sprint?10.2:7.2));','movement speeds');
+  patch("document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;\n if(e.code==='KeyE')interact();","document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;\n if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&gameStarted){const now=performance.now();if(lastShiftTap>0&&now-lastShiftTap<420){turboUntil=now+2400;lastShiftTap=0;toast('TURBO BOOST! 2.4 seconds');}else{lastShiftTap=now;}}\n if(e.code==='KeyE')interact();",'double Shift');
   document.open();document.write(html);document.close();
  }catch(error){
   document.getElementById('loading').innerHTML='<div class="brand">R78 GAME STUDIOS</div><h1>GAME LOAD <span style="color:#ffbd70">NAHI HUI</span></h1><p>Page refresh karein. Agar masla rahe to mujhe error ka screenshot bhejein.</p>';
