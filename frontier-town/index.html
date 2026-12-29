@@ -23,7 +23,21 @@
   const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   if(!('DecompressionStream' in window))throw new Error('Is browser mein gzip decompression available nahi.');
   const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const html=await new Response(stream).text();
+  let html=await new Response(stream).text();
+  const oldCollision=` for(const obstacle of solidCircles){const dx=x-obstacle.x,dz=z-obstacle.z;
+  if(approachDungeon&&(obstacle.kind==='dungeon'||obstacle.kind==='mountain'))continue;
+  if(gateCorridor&&obstacle.kind==='mountain')continue;
+  if(Math.hypot(dx,dz)<obstacle.r+radius)return true;
+ }`;
+  const newCollision=` // Mountains, green ridges and dungeon mounds are scenery, not solid barriers.
+ // Keep collision behavior for all other obstacles unchanged.
+ for(const obstacle of solidCircles){
+  if(obstacle.kind==='mountain'||obstacle.kind==='dungeon')continue;
+  const dx=x-obstacle.x,dz=z-obstacle.z;
+  if(Math.hypot(dx,dz)<obstacle.r+radius)return true;
+ }`;
+  if(!html.includes(oldCollision))throw new Error('Expected collision code not found; update cancelled.');
+  html=html.replace(oldCollision,newCollision);
   document.open();document.write(html);document.close();
  }catch(error){
   document.getElementById('loading').innerHTML='<div class="brand">R78 GAME STUDIOS</div><h1>GAME LOAD <span style="color:#ffbd70">NAHI HUI</span></h1><p>Page refresh karein. Agar masla rahe to error ka screenshot bhejein.</p>';
