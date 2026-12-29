@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R78 Frontier Town</title>
+<meta name="description" content="Explore the medieval wilderness in R78 Frontier Town.">
+<meta name="theme-color" content="#07131d">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 38%,#143c50,#07131d 72%);color:#d8edff;font:16px system-ui;display:grid;place-items:center}.load{max-width:34rem;padding:2rem;text-align:center}.brand{color:#62c8ff;font-size:13px;font-weight:900;letter-spacing:3px}.load h1{font-size:clamp(2.2rem,8vw,4.5rem);line-height:1;margin:1rem 0}.load p{color:#b3cada;line-height:1.6}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#61c8ff;margin:0 3px;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.2}}
+</style>
+</head>
+<body>
+<div class="load" id="loading"><div class="brand">R78 GAME STUDIOS</div><h1>FRONTIER <span style="color:#62c8ff">TOWN</span></h1><p>Game load ho rahi hai<span class="dot"></span><span class="dot"></span><span class="dot"></span></p></div>
+<script>
+(async()=>{
+ try{
+  const parts=await Promise.all(Array.from({length:7},(_,i)=>
+   fetch('./data/part-'+String(i+1).padStart(2,'0')+'.txt?v=09')
+    .then(r=>{if(!r.ok)throw new Error('Game data load failed: '+r.status);return r.text();})
+  ));
+  const encoded=parts.join('').trim();
+  const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  if(!('DecompressionStream' in window))throw new Error('Is browser mein gzip decompression available nahi.');
+  const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const html=await new Response(stream).text();
+  document.open();document.write(html);document.close();
+ }catch(error){
+  document.getElementById('loading').innerHTML='<div class="brand">R78 GAME STUDIOS</div><h1>GAME LOAD <span style="color:#ffbd70">NAHI HUI</span></h1><p>Page refresh karein. Agar masla rahe to mujhe error ka screenshot bhejein.</p>';
+  console.error(error);
+ }
+})();
+</script>
+</body>
+</html>
