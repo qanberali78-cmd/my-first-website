@@ -606,16 +606,26 @@ for(const v of outerResidents)makeVillager(...v);
 
 // ---------- Dungeons outside the walls ----------
 function buildDungeon(x,z,label,bossName,bossType,biomeColor,biome='forest',guardTypes=null){
-  const id='dungeon-'+dungeonPoints.length;
-  const mound=sphere(world,1,9,mat('dungeonMound'+id,biomeColor),x,2.5,z,8.5,4.7,6.5);mound.rotation.y=.4;solidCircles.push({x,z,r:8.2,label,kind:'dungeon'});
-  for(let i=0;i<5;i++){const a=i*1.256;const crystal=cone(world,.8+(i%2)*.35,2.2+(i%3)*.7,6,mat('dungeonCrystal'+id,biomeColor,.32,{emissive:biomeColor,emissiveIntensity:.16}),x+Math.cos(a)*5,1.1,z+Math.sin(a)*4);crystal.rotation.z=.16*Math.cos(a);}
-  const arch=cylinder(world,2.5,2.5,1.2,10,stoneMat,x,1.8,z+3.6);arch.rotation.x=Math.PI/2;arch.scale.set(1.25,1,1);
-  const hole=new THREE.Mesh(new THREE.CircleGeometry(2.05,16),mat('caveDark',0x10171a));hole.position.set(x,1.65,z+4.24);world.add(hole);
-  const sign=box(world,3.7,.82,.18,plankMat,x,2.9,z+5.3);sign.rotation.y=0;
-  cylinder(world,.08,.1,2,6,woodMat,x-1.05,1,z+5.3);cylinder(world,.08,.1,2,6,woodMat,x+1.05,1,z+5.3);
-  const plaque=new THREE.Mesh(new THREE.PlaneGeometry(3.25,.5),new THREE.MeshBasicMaterial({map:makeLabelTexture(label.toUpperCase(),'#ffe5a7')}));plaque.position.set(x,2.95,z+5.405);world.add(plaque);
-  dungeonPoints.push({id,x,z:z+5.5,label,room:'dungeon',bossName,bossType,biomeColor,biome,guardTypes});
-}
+   const id='dungeon-'+dungeonPoints.length;
+   const stone=mat('dungeonFacadeStone_'+id,biome==='ice'?0x8eb8c8:(biome==='desert'?0xb48a53:0x68645d));
+   const trim=mat('dungeonFacadeTrim_'+id,biomeColor,.32,{emissive:biomeColor,emissiveIntensity:.12});
+   const dark=mat('dungeonMouth_'+id,0x080d13);
+   groundPatch(x,z+1.4,13,11,mat('dungeonForecourt_'+id,biome==='ice'?0x9dcbd8:(biome==='desert'?0xc9a15e:0x55534b)));
+   box(world,2.0,7.2,2.0,stone,x-4.5,3.6,z+3.6,{cast:true});box(world,2.0,7.2,2.0,stone,x+4.5,3.6,z+3.6,{cast:true});
+   box(world,11.0,1.8,2.2,stone,x,7.0,z+3.6,{cast:true});box(world,6.2,5.2,.65,dark,x,2.7,z+2.35);
+   const arch=new THREE.Mesh(new THREE.TorusGeometry(3.15,.72,8,20,Math.PI),trim);arch.position.set(x,3.35,z+2.0);world.add(arch);
+   for(const side of [-1,1]){
+    const pillar=box(world,.55,5.4,.75,trim,x+side*3.55,2.7,z+2.2,{cast:true});pillar.rotation.z=side*.035;
+    for(let y=1.0;y<=4.8;y+=1.25)box(world,.9,.22,1.0,stone,x+side*3.55,y,z+2.2);
+    sphere(world,.34,8,mat('dungeonFlame_'+id+side,biome==='ice'?0x83eaff:(biome==='desert'?0xffc45d:0xff984c),.25,{emissive:biomeColor,emissiveIntensity:.65}),x+side*5.8,3.3,z+2.3,.8,1.35,.8);
+    cone(world,.22,.85,6,trim,x+side*5.8,4.0,z+2.3);
+   }
+   const crest=cone(world,1.25,2.2,6,trim,x,8.9,z+3.5);crest.rotation.z=Math.PI;
+   for(let i=0;i<3;i++){const rune=box(world,.42,.42,.18,trim,x-0.8+i*.8,6.95,z+2.0);rune.rotation.z=Math.PI/4;}
+   box(world,5.0,.9,.28,plankMat,x,1.25,z+7.0,{cast:true});
+   const plaque=new THREE.Mesh(new THREE.PlaneGeometry(4.55,.58),new THREE.MeshBasicMaterial({map:makeLabelTexture(label.toUpperCase(),'#ffe5a7')}));plaque.position.set(x,1.28,z+7.16);world.add(plaque);
+   dungeonPoints.push({id,x,z:z+7.7,label,room:'dungeon',bossName,bossType,biomeColor,biome,guardTypes});
+ }
 buildDungeon(-112,-44,'Ashen Cave','Ashen Drake','Ash Drake',0x9c604b);
 buildDungeon(118,45,'Mossfang Den','Mossfang Ancient','Mossfang Treant',0x49734b);
 buildDungeon(-40,122,'Forgotten Mine','Crystal Colossus','Crystal Colossus',0x4d8991);
@@ -774,7 +784,7 @@ function createInterior(kind,roomName='Home'){
  const roomSeed=[...roomName].reduce((a,c)=>a+c.charCodeAt(0),0);const roomStyle=roomSeed%12;
  clearGroup(interiorGroup);
  const hall=kind==='hall', dungeon=kind==='dungeon', museum=kind==='museum';
- const w=dungeon?24:((hall||museum)?24:15), d=dungeon?20:((hall||museum)?18:13), wallH=5;roomWidth=w;roomDepth=d;
+ const w=dungeon?44:((hall||museum)?24:15), d=dungeon?38:((hall||museum)?18:13), wallH=dungeon?7:5;roomWidth=w;roomDepth=d;
  const floorMat=dungeon?darkStone:mat('insideFloor',0x987755);
  const floor=box(interiorGroup,w,.35,d,floorMat,0,-.22,0);
  const sideMat=dungeon?stoneMat:wallMat;
@@ -960,9 +970,7 @@ const biomeMonsterSpawns=[
  ['Boar',-150,560,'forest-boar-1'],['Beast',155,570,'forest-beast-1'],['Golem',-135,760,'forest-golem-1'],['Harpy',145,750,'forest-harpy-1'],['Wisp',-255,630,'forest-wisp-1'],['Goblin',255,650,'forest-goblin-1'],['Slime',-80,850,'forest-slime-1'],['Boar',90,850,'forest-boar-2']
  ];
 for(const [type,x,z,id] of biomeMonsterSpawns)makeMonster(type,x,z,'biome-'+id);
-// Har dungeon ke cave entrance par guards hain; unhein defeat kiye baghair cave unlock nahi hoti.
-const dungeonGuardTypes=[['Goblin','Beast'],['Boar','Harpy'],['Golem','Goblin'],['Wisp','Beast'],['Beast','Slime'],['Golem','Boar'],['Harpy','Goblin'],['Wisp','Harpy'],['Slime','Golem'],['Boar','Beast']];
-for(let i=0;i<dungeonPoints.length;i++){const d=dungeonPoints[i],types=d.guardTypes||dungeonGuardTypes[i%dungeonGuardTypes.length];for(let j=0;j<2;j++){const guard=makeMonster(types[j],d.x+(j===0?-8:8),d.z+7,'guard:'+d.id+':'+j);guard.guardFor=d.id;guard.isDungeonGuard=true;}}
+// Dungeon guards are spawned only after entering the interior; none are placed outside.
 
 // ---------- Far frontier expansion: distant valleys, ridges and resource belts ----------
 const farMountainMat=[0x405847,0x526a4b,0x344d3d,0x647552];
@@ -1138,9 +1146,9 @@ $('careerClose').addEventListener('click',closeCareer);$('jobAction').addEventLi
 function toggleInventory(){inventoryOpen=!inventoryOpen;$('inventory').style.display=inventoryOpen?'block':'none';if(inventoryOpen&&mapOpen)toggleMap(false);if(inventoryOpen&&careerOpen)closeCareer();if(inventoryOpen&&document.pointerLockElement)document.exitPointerLock?.();}
 function setLocation(txt){$('location').textContent=txt;}
 function spawnDungeonEncounter(d){
- const guardTypes=d.guardTypes||['Goblin','Wisp'];const guardDefs=[[guardTypes[0],496.2,494.3],[guardTypes[1]||guardTypes[0],503.8,494.3]];
+ const guardTypes=d.guardTypes||['Goblin','Wisp'];const guardDefs=[[guardTypes[0],490.5,498],[guardTypes[1]||guardTypes[0],509.5,498]];
  for(let i=0;i<guardDefs.length;i++){const [type,x,z]=guardDefs[i],id='dungeon-guard:'+d.id+':'+i;let m=monsters.find(q=>q.id===id);if(!m){m=makeMonster(type,x,z,id);}m.inDungeon=true;m.dungeonId=d.id;m.group.visible=!m.dead;}
- const bossId='dungeon-boss:'+d.id;let boss=monsters.find(q=>q.id===bossId);if(!boss)boss=makeMonster(d.bossType,500,490.1,bossId);
+ const bossId='dungeon-boss:'+d.id;let boss=monsters.find(q=>q.id===bossId);if(!boss)boss=makeMonster(d.bossType,500,486,bossId);
  boss.inDungeon=true;boss.dungeonId=d.id;boss.isBoss=true;boss.group.scale.setScalar(boss.baseScale||1.62);boss.labelMesh.material=boss.labelMesh.material.clone();boss.labelMesh.material.map=makeLabelTexture(d.bossName.toUpperCase(),'#ffe3a0');boss.labelMesh.material.needsUpdate=true;
  const guardsAlive=monsters.some(m=>m.inDungeon&&m.dungeonId===d.id&&!m.isBoss&&!m.dead);boss.sleeping=guardsAlive;boss.group.visible=!boss.dead&&!guardsAlive;
  if(!boss.dead)toast(guardsAlive?'Boss arena: pehle dono guards ko defeat karo!':d.bossName+' tumhara intezar kar raha hai!');
@@ -1163,7 +1171,7 @@ function findSafeOutsidePosition(origin){
  // The town square is the last-resort safe spawn and does not erase any progress.
  return new THREE.Vector3(0,0,36);
 }
-function enterRoom(kind,label,returnPos,dungeon=null){player.returnPos=returnPos.clone();playerVelocity.set(0,0,0);jumpHeight=0;jumpVelocity=0;player.inside=true;currentRoom=kind;currentDungeon=dungeon;createInterior(kind,label);player.pos.set(500,0,501.5);player.yaw=0;player.pitch=0;playerRig.position.set(player.pos.x,0,player.pos.z);if(kind==='dungeon'&&dungeon)spawnDungeonEncounter(dungeon);setLocation(label);toast('Andar aa gaye. Bahar jane ke liye E dabao.');dirtySave=true;saveGame();}
+function enterRoom(kind,label,returnPos,dungeon=null){player.returnPos=returnPos.clone();playerVelocity.set(0,0,0);jumpHeight=0;jumpVelocity=0;player.inside=true;currentRoom=kind;currentDungeon=dungeon;createInterior(kind,label);player.pos.set(500,0,516);player.yaw=0;player.pitch=0;playerRig.position.set(player.pos.x,0,player.pos.z);if(kind==='dungeon'&&dungeon)spawnDungeonEncounter(dungeon);setLocation(label);toast('Andar aa gaye. Bahar jane ke liye E dabao.');dirtySave=true;saveGame();}
 function exitRoom(){interiorGroup.visible=false;player.inside=false;for(const m of monsters){if(m.inDungeon)m.group.visible=false;}const savedExit=player.returnPos?player.returnPos.clone():new THREE.Vector3(0,0,36);player.pos.copy(findSafeOutsidePosition(savedExit));player.returnPos=null;playerVelocity.set(0,0,0);jumpHeight=0;jumpVelocity=0;currentRoom='';currentDungeon=null;playerRig.position.set(player.pos.x,0,player.pos.z);setLocation('Frontier Town');toast('Bahar nikal gaye — ab movement normal hai.');dirtySave=true;saveGame();}
 function dist2D(ax,az,bx,bz){return Math.hypot(ax-bx,az-bz);}
 function nearestThing(){let best=null,bd=4.2;
@@ -1183,7 +1191,7 @@ function interact(){
  if(t.kind==='gate'){t.obj.open=!t.obj.open;t.obj.anim=.001;toast(t.obj.label+(t.obj.open?' opening...':' closing...'));dirtySave=true;saveGame();return;}
  if(t.kind==='lake'){toast('Lake mein swimming shuru! WASD se tair sakte ho.');return;}
  if(t.kind==='door'){if(!t.obj.open){t.obj.open=true;t.obj.opening=0;toast(t.obj.name+' ka darwaza khul raha hai...');return;}enterRoom(t.obj.room,t.obj.name,doorReturnPosition(t.obj));return;}
- if(t.kind==='dungeon'){const guards=monsters.filter(m=>m.guardFor===t.obj.id&&!m.dead);if(guards.length){toast('Dungeon locked! Entrance guards remaining: '+guards.length+'.');return;}enterRoom('dungeon',t.obj.label,new THREE.Vector3(t.obj.x,0,t.obj.z+3),t.obj);return;}
+ if(t.kind==='dungeon'){enterRoom('dungeon',t.obj.label,new THREE.Vector3(t.obj.x,0,t.obj.z+2),t.obj);return;}
  if(t.kind==='npc'){
   if(t.obj.role==='blacksmith'){openCareer(t.obj,true);return;}
   if(['lumberjack','gardener','guard','merchant'].includes(t.obj.role)){openCareer(t.obj,false);return;}
@@ -1219,7 +1227,7 @@ function wallCollision(x,z,includeResources=true,ignoreNpc=null,ignoreAnimal=nul
  if(!player.inside&&Math.hypot(x,z)>WORLD_LIMIT-8)return true;
  // A narrow marked lane leads to each cave mouth. The cave mound and any
  // overlapping green mountain skirts remain solid everywhere outside this lane.
- const approachDungeon=dungeonPoints.find(d=>Math.abs(x-d.x)<3.45&&z>=d.z-5.5&&z<=d.z+3.7);
+ const approachDungeon=dungeonPoints.find(d=>Math.abs(x-d.x)<6.5&&z>=d.z-10.5&&z<=d.z+1.5);
  const gateCorridor=((Math.abs(x)<9.5&&z< -66&&z> -1030)||(Math.abs(x)<9.5&&z>66&&z<1030)||(Math.abs(z)<9.5&&x>66&&x<1030));
  // Mountains, green ridges and dungeon mounds are visual scenery, not solid barriers.
  // Keep the original collision behavior for every other obstacle.
@@ -1235,7 +1243,7 @@ function wallCollision(x,z,includeResources=true,ignoreNpc=null,ignoreAnimal=nul
  // Solid building footprints stop the avatar instead of allowing it through walls.
  for(const b of buildingColliders){if(Math.abs(x-b.x)<b.halfW+radius&&Math.abs(z-b.z)<b.halfD+radius)return true;}
  // Trees and mineable rocks have physical trunks/bodies.
- if(includeResources)for(const r of resourceNodes){if(!r.active)continue;if((approachDungeon&&Math.abs(r.x-approachDungeon.x)<3.2&&r.z>=approachDungeon.z-5.5&&r.z<=approachDungeon.z+3.7)||(gateCorridor&&((Math.abs(r.x)<10.9&&Math.abs(r.z)>66&&Math.abs(r.z)<111)||(Math.abs(r.z)<10.9&&Math.abs(r.x)>66&&Math.abs(r.x)<111))))continue;if(Math.hypot(x-r.x,z-r.z)<(r.radius||1)+radius)return true;}
+ if(includeResources)for(const r of resourceNodes){if(!r.active)continue;if((approachDungeon&&Math.abs(r.x-approachDungeon.x)<6.5&&r.z>=approachDungeon.z-10.5&&r.z<=approachDungeon.z+1.5)||(gateCorridor&&((Math.abs(r.x)<10.9&&Math.abs(r.z)>66&&Math.abs(r.z)<111)||(Math.abs(r.z)<10.9&&Math.abs(r.x)>66&&Math.abs(r.x)<111))))continue;if(Math.hypot(x-r.x,z-r.z)<(r.radius||1)+radius)return true;}
  for(const npc of townspeople){if(npc===ignoreNpc)continue;if(Math.hypot(x-npc.group.position.x,z-npc.group.position.z)<.88)return true;}
  for(const a of animals){if(a===ignoreAnimal)continue;if(Math.hypot(x-a.group.position.x,z-a.group.position.z)<.85)return true;}
  return false;
