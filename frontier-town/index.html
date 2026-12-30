@@ -88,7 +88,7 @@
     <div class="careerFoot" id="careerFoot">Har upgrade ke liye Wood, Stone aur Coins chahiye. Level 4 aur 5 ke liye boss Crystals bhi chahiye.</div>
   </div>
 </div>
-<div id="notice">Prototype 13 · Expanded living town · Roaming villagers & pets · Resource respawns</div>
+<div id="notice">Prototype 14 · Three biomes · Unique monsters & dungeons · 10-minute respawns</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.js';
 
@@ -145,6 +145,12 @@ function makeLabelTexture(text,color='#fff4d2'){const c=document.createElement('
 
 // ---------- Expanded terrain and open town ----------
 const WORLD_LIMIT=650;
+const biomeZones=[
+ {id:'ice',name:'Frostreach',title:'FROSTREACH · ICE BIOME',x:-365,z:-335,r:122,ground:0xd9edf4,accent:0x78d8ef,mapFill:'#74bcd0'},
+ {id:'desert',name:'Sunscorch Desert',title:'SUNSCORCH · DESERT BIOME',x:365,z:-335,r:122,ground:0xdab66f,accent:0xf0bd59,mapFill:'#d7a653'}
+];
+function biomeAt(x,z){return biomeZones.find(b=>Math.hypot(x-b.x,z-b.z)<=b.r)||null;}
+function inBiomeArea(x,z,pad=0){return biomeZones.some(b=>Math.hypot(x-b.x,z-b.z)<=b.r+pad);}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),grassMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.04;ground.receiveShadow=true;world.add(ground);
 // Broad, softly rolling hills frame the expanded forest.
 for(let i=0;i<34;i++){const a=i/34*Math.PI*2;const r=154+(i%5)*4,x=Math.cos(a)*r,z=Math.sin(a)*r;const hill=sphere(world,1,7,mat('hill'+i, i%3===0?0x7eaa65:0x6e995b),x,-1.9,z,15,2.8,11);solidCircles.push({x,z,r:15.2,label:'rolling hill',kind:'mountain'});}
@@ -449,11 +455,11 @@ function makeTree(x,z,scale=1,inside=false,idOverride=null){
  cone(g,1.35*scale,2.2*scale,7,palette[1],0,5.55*scale,0);
  // Branch stubs add a readable trunk-to-canopy transition.
  for(const side of [-1,1]){const br=cylinder(g,.09*scale,.15*scale,1.25*scale,5,woodMat,side*.56*scale,3.05*scale,0);br.rotation.z=side*.72;}
- const id=idOverride||('tree:'+x.toFixed(1)+':'+z.toFixed(1));const respawnAt=savedResourceRespawns.get(id)||(savedHarvested.has(id)?Date.now()+300000:0);const active=!savedHarvested.has(id)||respawnAt<=Date.now();g.visible=active;
+ const id=idOverride||('tree:'+x.toFixed(1)+':'+z.toFixed(1));const respawnAt=savedResourceRespawns.get(id)||(savedHarvested.has(id)?Date.now()+600000:0);const active=!savedHarvested.has(id)||respawnAt<=Date.now();g.visible=active;
  let idx=0;g.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=(idx++%4===0);}});
  const node={id,kind:'tree',mesh:g,x,z,active,respawnAt:active?0:respawnAt,radius:1.55*scale,chopHits:0,requiredHits:0,falling:false,fallProgress:0,fallDir:1,hitShake:0};resourceNodes.push(node);animatedFoliage.push({group:g,phase:(x*0.13+z*0.17),base:0,node});return node;
 }
-function makeRockNode(x,z,scale=1,idOverride=null){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);const r=sphere(g,1,7,stoneMat,0,scale*.7,0,1.5*scale,.9*scale,1.25*scale);r.rotation.set(.2,.4,.1);sphere(g,.55,6,darkStone,.8*scale,.45*scale,.25*scale,.8*scale,.65*scale,.8*scale);const id=idOverride||('rock:'+x.toFixed(1)+':'+z.toFixed(1));const respawnAt=savedResourceRespawns.get(id)||(savedHarvested.has(id)?Date.now()+300000:0);const active=!savedHarvested.has(id)||respawnAt<=Date.now();g.visible=active;resourceNodes.push({id,kind:'rock',mesh:g,x,z,active,respawnAt:active?0:respawnAt,radius:1.35*scale});}
+function makeRockNode(x,z,scale=1,idOverride=null){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);const r=sphere(g,1,7,stoneMat,0,scale*.7,0,1.5*scale,.9*scale,1.25*scale);r.rotation.set(.2,.4,.1);sphere(g,.55,6,darkStone,.8*scale,.45*scale,.25*scale,.8*scale,.65*scale,.8*scale);const id=idOverride||('rock:'+x.toFixed(1)+':'+z.toFixed(1));const respawnAt=savedResourceRespawns.get(id)||(savedHarvested.has(id)?Date.now()+600000:0);const active=!savedHarvested.has(id)||respawnAt<=Date.now();g.visible=active;resourceNodes.push({id,kind:'rock',mesh:g,x,z,active,respawnAt:active?0:respawnAt,radius:1.35*scale});}
 // Preserve Prototype 02 resource IDs while moving old harvest nodes beyond the expanded wall.
 function relocateOutside(x,z,targetRadius){const len=Math.hypot(x,z)||1;return [x/len*targetRadius,z/len*targetRadius];}
 const legacyTreeSpots=[[-54,-24],[-62,-5],[-51,27],[-44,53],[-20,61],[12,58],[35,49],[57,32],[63,5],[48,-34],[21,-58],[-18,-57],[-48,-44],[-72,18],[70,-18],[-2,75],[39,68],[-66,-34]];
@@ -475,7 +481,7 @@ for(let grove=0;grove<7;grove++){
 const oldRockSpots=[[-55,-36],[-63,7],[34,53],[48,-18],[18,65],[-46,-54],[69,36],[-72,42],[56,-55],[-13,78]];
 for(let i=0;i<oldRockSpots.length;i++){const [x,z]=oldRockSpots[i],id='rock:'+x.toFixed(1)+':'+z.toFixed(1),p=relocateOutside(x,z,91+(i%4)*6);makeRockNode(p[0],p[1],.95+(i%3)*.1,id);}
 for(let i=0;i<20;i++){const a=i*2.399,r=88+(i%7)*9;makeRockNode(Math.cos(a)*r,Math.sin(a)*r,.72+(i%4)*.12);}
-function makeHerbNode(x,z,id){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);for(let i=0;i<5;i++){const a=i*1.256;const stem=cylinder(g,.025,.04,.48,5,leafMat,Math.cos(a)*.18,.24,Math.sin(a)*.18);stem.rotation.z=Math.cos(a)*.22;const petal=sphere(g,.13,7,i%2?mat('herbFlowerA',0xc18cf0):mat('herbFlowerB',0xf2d477),Math.cos(a)*.18,.53,Math.sin(a)*.18,.9,.7,.9);}sphere(g,.1,7,goldMat,0,.55,0);const respawnAt=savedResourceRespawns.get(id)||(savedHarvested.has(id)?Date.now()+300000:0);const active=!savedHarvested.has(id)||respawnAt<=Date.now();g.visible=active;resourceNodes.push({id,kind:'herb',mesh:g,x,z,active,respawnAt:active?0:respawnAt,radius:.55});}
+function makeHerbNode(x,z,id){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);for(let i=0;i<5;i++){const a=i*1.256;const stem=cylinder(g,.025,.04,.48,5,leafMat,Math.cos(a)*.18,.24,Math.sin(a)*.18);stem.rotation.z=Math.cos(a)*.22;const petal=sphere(g,.13,7,i%2?mat('herbFlowerA',0xc18cf0):mat('herbFlowerB',0xf2d477),Math.cos(a)*.18,.53,Math.sin(a)*.18,.9,.7,.9);}sphere(g,.1,7,goldMat,0,.55,0);const respawnAt=savedResourceRespawns.get(id)||(savedHarvested.has(id)?Date.now()+600000:0);const active=!savedHarvested.has(id)||respawnAt<=Date.now();g.visible=active;resourceNodes.push({id,kind:'herb',mesh:g,x,z,active,respawnAt:active?0:respawnAt,radius:.55});}
 for(let i=0;i<24;i++){const a=i*2.399,r=82+(i%6)*9;makeHerbNode(Math.cos(a)*r,Math.sin(a)*r,'herb:'+i);}
 function makeCrystalCluster(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);const cm=mat('wildCrystal'+Math.round(x),0x65cddd,.28,{metalness:.25,emissive:0x176f89,emissiveIntensity:.24});for(let i=0;i<5;i++){const c=cone(g,.45*scale+(i%2)*.18,1.5*scale+(i%3)*.65,6,cm,(i-2)*.42,.8*scale,Math.sin(i*1.4)*.35);c.rotation.z=(i-2)*.09;}sphere(g,.2*scale,7,cm,0,.25,0);}
 for(const q of [[-126,-52],[127,53],[-49,134],[61,-141],[-91,88],[96,-92]])makeCrystalCluster(q[0],q[1],.8+Math.abs(q[0]%3)*.1);
@@ -587,7 +593,7 @@ const outerResidents=[['Dorian',-57,-12,0x6c91a8,0x343d4a],['Elsie',57,-12,0xc48
 for(const v of outerResidents)makeVillager(...v);
 
 // ---------- Dungeons outside the walls ----------
-function buildDungeon(x,z,label,bossName,bossType,biomeColor){
+function buildDungeon(x,z,label,bossName,bossType,biomeColor,biome='forest',guardTypes=null){
   const id='dungeon-'+dungeonPoints.length;
   const mound=sphere(world,1,9,mat('dungeonMound'+id,biomeColor),x,2.5,z,8.5,4.7,6.5);mound.rotation.y=.4;solidCircles.push({x,z,r:8.2,label,kind:'dungeon'});
   for(let i=0;i<5;i++){const a=i*1.256;const crystal=cone(world,.8+(i%2)*.35,2.2+(i%3)*.7,6,mat('dungeonCrystal'+id,biomeColor,.32,{emissive:biomeColor,emissiveIntensity:.16}),x+Math.cos(a)*5,1.1,z+Math.sin(a)*4);crystal.rotation.z=.16*Math.cos(a);}
@@ -596,7 +602,7 @@ function buildDungeon(x,z,label,bossName,bossType,biomeColor){
   const sign=box(world,3.7,.82,.18,plankMat,x,2.9,z+5.3);sign.rotation.y=0;
   cylinder(world,.08,.1,2,6,woodMat,x-1.05,1,z+5.3);cylinder(world,.08,.1,2,6,woodMat,x+1.05,1,z+5.3);
   const plaque=new THREE.Mesh(new THREE.PlaneGeometry(3.25,.5),new THREE.MeshBasicMaterial({map:makeLabelTexture(label.toUpperCase(),'#ffe5a7')}));plaque.position.set(x,2.95,z+5.405);world.add(plaque);
-  dungeonPoints.push({id,x,z:z+5.5,label,room:'dungeon',bossName,bossType,biomeColor});
+  dungeonPoints.push({id,x,z:z+5.5,label,room:'dungeon',bossName,bossType,biomeColor,biome,guardTypes});
 }
 buildDungeon(-112,-44,'Ashen Cave','Ashen Drake','Ash Drake',0x9c604b);
 buildDungeon(118,45,'Mossfang Den','Mossfang Ancient','Mossfang Treant',0x49734b);
@@ -608,6 +614,53 @@ buildDungeon(-270,115,'Thornroot Burrow','Ancient Thornbeast','Mossfang Treant',
 buildDungeon(185,275,'Stormspire Ruins','Tempest Harpy Queen','Harpy',0x9b7dd6);
 buildDungeon(-80,300,'Sunken Archive','Drowned Oracle','Wisp',0x458d9b);
 buildDungeon(330,80,'Obsidian Depths','Ironhide Warlord','Boar',0x554b57);
+buildDungeon(-415,-335,'Frostbite Sanctum','Glacier Titan','Glacier Titan',0x76d9ef,'ice',['Frost Wolf','Snow Wisp']);
+buildDungeon(-330,-415,'Shiverdeep Cavern','Frostheart Golem','Ice Golem',0xa4e5f3,'ice',['Frost Wolf','Ice Golem']);
+buildDungeon(415,-335,'Sunken Sun Temple','Dune Colossus','Dune Colossus',0xe9b254,'desert',['Sand Scorpion','Dune Stalker']);
+buildDungeon(330,-415,'Mirage Vault','Mirage Djinn','Sun Djinn',0xffbd56,'desert',['Sand Scorpion','Sun Djinn']);
+
+// ---------- Ice and desert biome landscapes ----------
+function buildBiomeTerrain(zone){
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(zone.r,72),mat(zone.id+'Ground',zone.ground,.98));
+ floor.rotation.x=-Math.PI/2;floor.position.set(zone.x,.026,zone.z);world.add(floor);
+ const edge=new THREE.Mesh(new THREE.TorusGeometry(zone.r-1,1.25,5,72),mat(zone.id+'Edge',zone.accent,.65,{metalness:.12}));
+ edge.rotation.x=Math.PI/2;edge.position.set(zone.x,.06,zone.z);world.add(edge);
+ const titleMat=new THREE.MeshBasicMaterial({map:makeLabelTexture(zone.title,zone.id==='ice'?'#e9fbff':'#fff0c7'),side:THREE.DoubleSide});
+ const title=new THREE.Mesh(new THREE.PlaneGeometry(19,4.7),titleMat);title.position.set(zone.x,13,zone.z+8);world.add(title);
+ if(zone.id==='ice'){
+  const snow=mat('frostSnow',0xe6f3f7,.96),ice=mat('frostIce',0x8dcbdc,.34,{metalness:.18}),deepIce=mat('frostDeepIce',0x579eb8,.32,{metalness:.2});
+  for(let i=0;i<11;i++){
+   const a=i*2.399963,r=72+(i%3)*10,h=22+(i%5)*4,w=8+(i%4)*2,x=zone.x+Math.cos(a)*r,z=zone.z+Math.sin(a)*r;
+   const peak=cone(world,w,h,6,snow,x,h/2,z);peak.rotation.z=Math.sin(a)*.08;
+   sphere(world,1,7,snow,x,.3,z,w*1.65,1.05,w*1.25);
+  }
+  for(let i=0;i<13;i++){
+   const a=i*2.399963+.7,r=30+(i%5)*9,h=5+(i%4)*2,x=zone.x+Math.cos(a)*r,z=zone.z+Math.sin(a)*r;
+   const crystal=cone(world,.9+(i%3)*.35,h,6,i%3?ice:deepIce,x,h/2,z);crystal.rotation.z=Math.sin(a)*.16;
+  }
+  for(let i=0;i<7;i++){const a=i*2.399963,r=48+(i%3)*17;sphere(world,1,7,snow,zone.x+Math.cos(a)*r,.4,zone.z+Math.sin(a)*r,5+(i%3)*2,1.05,4+(i%2)*2);}
+ }else{
+  const duneA=mat('desertDuneA',0xe3c27e,.98),duneB=mat('desertDuneB',0xcda45e,.98),rock=mat('desertMesa',0xa77d4d,.96),cactus=mat('desertCactus',0x477b4d,.9);
+  for(let i=0;i<10;i++){
+   const a=i*2.399963,r=34+(i%4)*17,x=zone.x+Math.cos(a)*r,z=zone.z+Math.sin(a)*r;
+   sphere(world,1,8,i%2?duneA:duneB,x,.25,z,18+(i%3)*5,1.45,10+(i%4)*2);
+  }
+  for(let i=0;i<7;i++){
+   const a=i*2.399963+.4,r=78+(i%3)*8,h=13+(i%4)*4,x=zone.x+Math.cos(a)*r,z=zone.z+Math.sin(a)*r;
+   const mesa=cone(world,8+(i%3)*2,h,6,rock,x,h/2,z);mesa.rotation.z=Math.sin(a)*.06;
+  }
+  function addCactus(x,z,size){
+   cylinder(world,.48*size,.62*size,3.7*size,7,cactus,x,1.85*size,z);
+   const armA=cylinder(world,.22*size,.25*size,1.55*size,6,cactus,x-.62*size,2.15*size,z);armA.rotation.z=-.85;
+   const armB=cylinder(world,.22*size,.25*size,1.35*size,6,cactus,x+.58*size,2.35*size,z);armB.rotation.z=.9;
+   sphere(world,.11*size,6,whiteMat,x,3.75*size,z);
+  }
+  for(let i=0;i<8;i++){const a=i*2.399963+.2,r=48+(i%4)*16;addCactus(zone.x+Math.cos(a)*r,zone.z+Math.sin(a)*r,.75+(i%3)*.16);}
+ }
+}
+for(const zone of biomeZones)buildBiomeTerrain(zone);
+
+// Extra wilderness density:
 
 // Extra wilderness density: layered dark evergreen groves and mineral fields.
 for(let i=0;i<104;i++){
@@ -695,7 +748,8 @@ function createInterior(kind,roomName='Home'){
 const monsterLabelMaterials={};
 function makeMonster(type,x,z,id){
  const g=new THREE.Group();world.add(g);g.position.set(x,0,z);
- let color=type==='Slime'?0x61d68b:(type==='Goblin'?0xb9a34e:(type==='Beast'?0x9d6680:(type==='Golem'?0x8d9ba7:(type==='Harpy'?0xb78be0:(type==='Boar'?0x9b5d3a:(type==='Ash Drake'?0xc66d4b:(type==='Mossfang Treant'?0x5e8a4d:(type==='Crystal Colossus'?0x5a9cae:(type==='Void Warden'?0x6850a0:0x58d8e2)))))))));
+  const monsterColors={Slime:0x61d68b,Goblin:0xb9a34e,Beast:0x9d6680,Golem:0x8d9ba7,Harpy:0xb78be0,Boar:0x9b5d3a,'Ash Drake':0xc66d4b,'Mossfang Treant':0x5e8a4d,'Crystal Colossus':0x5a9cae,'Void Warden':0x6850a0,'Frost Wolf':0x9ccbdc,'Ice Golem':0x8cc8df,'Snow Wisp':0x73e4f2,'Glacier Titan':0x6cb8d8,'Sand Scorpion':0xb88345,'Dune Stalker':0xd5a85b,'Sun Djinn':0xf0b84e,'Dune Colossus':0xc89551};
+  let color=monsterColors[type]||0x58d8e2;
  const body=sphere(g,type==='Slime'?1.05:.8, type==='Slime'?8:7,mat('monster'+type,color,.8,{emissive:type==='Slime'?0x0b351b:0x000000,emissiveIntensity:.18}),0,type==='Slime'?.8:.9,0,type==='Slime'?1.15:1,.9, type==='Slime'?1.05:.72);
  if(type==='Goblin'){
   cone(g,.4,.85,5,mat('goblinEar',0x798341),-.85,1.6,0).rotation.z=.8;cone(g,.4,.85,5,mat('goblinEar2',0x798341),.85,1.6,0).rotation.z=-.8;
@@ -750,10 +804,45 @@ function makeMonster(type,x,z,id){
   for(const side of [-1,1]){const blade=cone(g,.42,2.2,5,mat('voidBlade',0x8c75c7,.25,{emissive:0x422c92,emissiveIntensity:.6}),side*1.3,1.85,-.1);blade.rotation.z=side*.55;}
   sphere(g,.14,8,mat('voidEye',0xff72d4,.2,{emissive:0xf02caa,emissiveIntensity:1}),-.22,2.95,-.61);sphere(g,.14,8,mat('voidEye2',0xff72d4,.2,{emissive:0xf02caa,emissiveIntensity:1}),.22,2.95,-.61);
  }
- const statBook={Slime:{hp:38,speed:2.0,damage:7,range:1.8,xp:14},Goblin:{hp:58,speed:2.8,damage:12,range:2.0,xp:22},Beast:{hp:86,speed:3.65,damage:17,range:2.25,xp:30},Golem:{hp:155,speed:1.5,damage:25,range:2.35,xp:42},Harpy:{hp:66,speed:4.25,damage:14,range:5.8,xp:29},Boar:{hp:112,speed:3.9,damage:21,range:2.3,xp:36},Wisp:{hp:54,speed:3.25,damage:11,range:7.0,xp:28},'Ash Drake':{hp:420,speed:3.0,damage:27,range:3.4,xp:150},'Mossfang Treant':{hp:520,speed:1.35,damage:32,range:3.0,xp:180},'Crystal Colossus':{hp:660,speed:1.15,damage:39,range:3.1,xp:220},'Void Warden':{hp:470,speed:3.1,damage:30,range:6.5,xp:190}};
+ else if(type==='Frost Wolf'){
+  sphere(g,.62,8,mat('frostWolfBody',0x9fc7d5),0,.78,0,1.45,.75,1.25);sphere(g,.42,8,mat('frostWolfHead',0xd7edf3),0,1.2,-.7,1.05,.9,1.0);
+  for(const side of [-1,1]){cone(g,.17,.62,5,mat('frostWolfEar',0x8bbbcf),side*.25,1.75,-.65);sphere(g,.075,6,mat('frostWolfEye',0x7ff5ff,.25,{emissive:0x25b7d4,emissiveIntensity:.75}),side*.17,1.28,-1.08);}
+  cone(g,.18,.8,5,mat('frostWolfTail',0xb9e4ee),0,1.0,1.05).rotation.x=.9;
+  for(let i=0;i<3;i++)cone(g,.25,.72,5,mat('wolfCrystal'+i,0x6fc5e3,.3,{emissive:0x216e9e,emissiveIntensity:.3}),-.35+i*.35,1.55,.2+i*.12);
+ }else if(type==='Ice Golem'){
+  box(g,1.85,2.0,1.35,mat('iceGolemBody',0x77b8d0),0,1.25,0);box(g,1.12,1.0,1.0,mat('iceGolemHead',0xb8e4ed),0,2.85,-.1);
+  for(const side of [-1,1]){box(g,.68,1.55,.72,mat('iceGolemArm',0x589bb9),side*1.25,1.25,0);cone(g,.4,1.55,5,mat('iceGolemSpike',0xc9f4fb),side*.5,3.3,-.1);sphere(g,.1,6,mat('iceGolemEye',0x9ff8ff,.25,{emissive:0x35d6ee,emissiveIntensity:.8}),side*.23,2.9,-.62);}
+  cone(g,.45,1.5,5,mat('iceGolemCrown',0xd7f7fb),0,3.9,.12);
+ }else if(type==='Snow Wisp'){
+  sphere(g,.65,10,mat('snowWispCore',0x9df1fa,.22,{emissive:0x3baecb,emissiveIntensity:1}),0,1.65,0,1.05,1.15,1.0);
+  for(let i=0;i<5;i++){const tail=cone(g,.2,.95,6,mat('snowWispTail'+i,0xdafaff,.28,{transparent:true,opacity:.84,emissive:0x50c5e3,emissiveIntensity:.3}),Math.cos(i*1.256)*.42,.55,Math.sin(i*1.256)*.42);tail.rotation.z=Math.PI;}
+  for(const side of [-1,1])sphere(g,.1,6,whiteMat,side*.2,1.75,-.53);
+ }else if(type==='Glacier Titan'){
+  box(g,2.5,3.0,1.8,mat('glacierTitanBody',0x5a9ebf),0,1.9,0);box(g,1.45,1.35,1.2,mat('glacierTitanHead',0xb9e8f0),0,3.95,-.08);
+  for(const side of [-1,1]){box(g,.9,2.1,1.0,mat('glacierTitanArm',0x4b83a8),side*1.72,2.0,0);cone(g,.62,2.5,6,mat('glacierTitanCrystal',0xa8f0fa),side*.7,4.45,-.1);sphere(g,.13,7,mat('glacierTitanEye',0xa4fbff,.25,{emissive:0x31cce9,emissiveIntensity:1}),side*.3,4.0,-.72);}
+  cone(g,.62,2.2,6,mat('glacierTitanCrown',0xdafaff),0,5.1,.05);
+ }else if(type==='Sand Scorpion'){
+  sphere(g,.75,8,mat('sandScorpionShell',0xa9783e),0,.82,0,1.25,.68,1.4);sphere(g,.42,8,mat('sandScorpionHead',0xd1a15c),0,.95,-.82,1,.8,.85);
+  for(let side of [-1,1]){for(let j=0;j<3;j++){const leg=box(g,.16,.82,.16,mat('scorpionLeg'+side+j,0x80562f),side*(.62+j*.1),.48,-.35+j*.45);leg.rotation.z=side*.55;}const claw=cone(g,.32,.95,5,mat('scorpionClaw'+side,0xb98a4b),side*1.1,.88,-1.0);claw.rotation.z=side*.75;}
+  for(let j=0;j<4;j++)sphere(g,.25,7,mat('scorpionTail'+j,0x8f6339),0,1.2+j*.36,.7+j*.26);
+  cone(g,.25,.8,5,mat('scorpionStinger',0x473b2a),0,2.65,1.6);
+ }else if(type==='Dune Stalker'){
+  for(let j=0;j<5;j++)sphere(g,.42,7,mat('duneStalkerBody'+j,j%2?0xc69a55:0xe0bd76),0,.58+j*.06,.85-j*.48,1.15,.75,1.0);
+  sphere(g,.48,8,mat('duneStalkerHead',0xd9b46b),0,1.05,-1.0,1.1,.85,1.0);
+  for(const side of [-1,1]){cone(g,.18,.55,5,mat('duneStalkerHorn',0xf2dfad),side*.28,1.55,-1.05);sphere(g,.075,6,mat('duneStalkerEye',0xffe28c,.28,{emissive:0xcf7a16,emissiveIntensity:.7}),side*.18,1.12,-1.48);}
+ }else if(type==='Sun Djinn'){
+  sphere(g,.62,10,mat('sunDjinnBody',0xf0b34e,.3,{emissive:0xb96b16,emissiveIntensity:.4}),0,1.55,0,1,1.45,.8);sphere(g,.4,9,mat('sunDjinnFace',0xffdc8b,.25,{emissive:0xc77b13,emissiveIntensity:.5}),0,2.7,-.05);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.09,6,24),mat('sunDjinnRing',0xffdf85,.25,{emissive:0xc87a19,emissiveIntensity:.6}));ring.rotation.x=Math.PI/2;ring.position.y=1.55;g.add(ring);
+  for(let i=0;i<4;i++){const flame=cone(g,.22,.85,5,mat('sunDjinnFlame'+i,0xffe3a0,.3,{emissive:0xe88a22,emissiveIntensity:.6}),Math.cos(i*1.57)*.65,3.15,Math.sin(i*1.57)*.45);flame.rotation.z=Math.cos(i*1.57)*.4;}
+ }else if(type==='Dune Colossus'){
+  box(g,2.6,3.0,1.9,mat('duneColossusBody',0xa67a45),0,1.85,0);box(g,1.5,1.3,1.2,mat('duneColossusHead',0xd0a35d),0,3.95,-.08);
+  for(const side of [-1,1]){box(g,.95,2.0,1.0,mat('duneColossusArm',0x8f673d),side*1.75,1.95,0);cone(g,.48,1.3,5,mat('duneColossusSpike',0xe3bd79),side*.55,4.55,.1);sphere(g,.13,7,mat('duneColossusEye',0xffdf86,.25,{emissive:0xb87914,emissiveIntensity:.8}),side*.28,4.0,-.7);}
+  cylinder(g,.62,.62,.18,8,mat('duneColossusSun',0xffdb73,.25,{emissive:0xb87914,emissiveIntensity:.7}),0,2.0,-1.02);
+ }
+ const statBook={Slime:{hp:38,speed:2.0,damage:7,range:1.8,xp:14},Goblin:{hp:58,speed:2.8,damage:12,range:2.0,xp:22},Beast:{hp:86,speed:3.65,damage:17,range:2.25,xp:30},Golem:{hp:155,speed:1.5,damage:25,range:2.35,xp:42},Harpy:{hp:66,speed:4.25,damage:14,range:5.8,xp:29},Boar:{hp:112,speed:3.9,damage:21,range:2.3,xp:36},Wisp:{hp:54,speed:3.25,damage:11,range:7.0,xp:28},'Ash Drake':{hp:420,speed:3.0,damage:27,range:3.4,xp:150},'Mossfang Treant':{hp:520,speed:1.35,damage:32,range:3.0,xp:180},'Crystal Colossus':{hp:660,speed:1.15,damage:39,range:3.1,xp:220},'Void Warden':{hp:470,speed:3.1,damage:30,range:6.5,xp:190},'Frost Wolf':{hp:96,speed:3.7,damage:18,range:2.2,xp:38},'Ice Golem':{hp:190,speed:1.5,damage:28,range:2.4,xp:55},'Snow Wisp':{hp:72,speed:3.25,damage:14,range:6.5,xp:42},'Glacier Titan':{hp:610,speed:1.35,damage:38,range:3.2,xp:230},'Sand Scorpion':{hp:115,speed:3.1,damage:20,range:2.2,xp:43},'Dune Stalker':{hp:125,speed:3.45,damage:21,range:2.4,xp:48},'Sun Djinn':{hp:105,speed:3.2,damage:18,range:6.8,xp:52},'Dune Colossus':{hp:640,speed:1.25,damage:42,range:3.4,xp:250}};
  const baseStats=statBook[type]||statBook.Slime;const isBoss=id.startsWith('dungeon-boss:')||['Ash Drake','Mossfang Treant','Crystal Colossus','Void Warden'].includes(type);
  const stats={...baseStats};if(isBoss){stats.hp=Math.round(baseStats.hp*4.2);stats.damage=Math.round(baseStats.damage*1.65);stats.speed=baseStats.speed*1.08;stats.xp=baseStats.xp*4;}
- const barY=isBoss?5.6:(type==='Golem'?3.0:(type==='Harpy'||type==='Wisp'?2.65:2.5));
+ const barY=isBoss?5.6:(type==='Golem'||type==='Ice Golem'?3.0:(type==='Harpy'||type==='Wisp'||type==='Snow Wisp'||type==='Sun Djinn'?2.65:2.5));
  const health=box(g,1.6,.13,.08,mat('enemyHp',0x39d17a),0,barY,0);
  const savedRespawnAt=savedRespawns.get(id)||0;const dead=savedDefeated.has(id)&&savedRespawnAt>Date.now();g.visible=!dead;
  if(isBoss)g.scale.setScalar(type==='Crystal Colossus'?1.8:1.62);
@@ -765,44 +854,49 @@ const legacyMonsterSpawns=[['Slime',-59,-10],['Slime',58,-4],['Slime',-57,36],['
 for(let i=0;i<legacyMonsterSpawns.length;i++){const s=legacyMonsterSpawns[i],p=relocateOutside(s[1],s[2],96+(i%5)*6);makeMonster(s[0],p[0],p[1],'monster-'+i);}
 const newMonsterSpawns=[['Harpy',-118,-36],['Harpy',104,74],['Boar',-98,68],['Boar',133,-21],['Wisp',40,-121],['Wisp',-48,132],['Golem',138,55],['Beast',-137,-8],['Goblin',-92,-104],['Slime',78,104],['Harpy',-25,-145],['Boar',147,30]];
 for(let i=0;i<newMonsterSpawns.length;i++){const s=newMonsterSpawns[i];makeMonster(s[0],s[1],s[2],'monster-new-'+i);}
+const biomeMonsterSpawns=[
+ ['Frost Wolf',-320,-300,'ice-wolf-1'],['Frost Wolf',-450,-300,'ice-wolf-2'],['Ice Golem',-450,-400,'ice-golem-1'],['Snow Wisp',-385,-435,'ice-wisp-1'],
+ ['Sand Scorpion',320,-300,'desert-scorpion-1'],['Sand Scorpion',450,-300,'desert-scorpion-2'],['Dune Stalker',450,-400,'desert-stalker-1'],['Sun Djinn',385,-435,'desert-djinn-1']
+];
+for(const [type,x,z,id] of biomeMonsterSpawns)makeMonster(type,x,z,'biome-'+id);
 // Har dungeon ke cave entrance par guards hain; unhein defeat kiye baghair cave unlock nahi hoti.
 const dungeonGuardTypes=[['Goblin','Beast'],['Boar','Harpy'],['Golem','Goblin'],['Wisp','Beast'],['Beast','Slime'],['Golem','Boar'],['Harpy','Goblin'],['Wisp','Harpy'],['Slime','Golem'],['Boar','Beast']];
-for(let i=0;i<dungeonPoints.length;i++){const d=dungeonPoints[i],types=dungeonGuardTypes[i%dungeonGuardTypes.length];for(let j=0;j<2;j++){const guard=makeMonster(types[j],d.x+(j===0?-8:8),d.z+7,'guard:'+d.id+':'+j);guard.guardFor=d.id;guard.isDungeonGuard=true;}}
+for(let i=0;i<dungeonPoints.length;i++){const d=dungeonPoints[i],types=d.guardTypes||dungeonGuardTypes[i%dungeonGuardTypes.length];for(let j=0;j<2;j++){const guard=makeMonster(types[j],d.x+(j===0?-8:8),d.z+7,'guard:'+d.id+':'+j);guard.guardFor=d.id;guard.isDungeonGuard=true;}}
 
 // ---------- Far frontier expansion: distant valleys, ridges and resource belts ----------
 const farMountainMat=[0x405847,0x526a4b,0x344d3d,0x647552];
 for(let i=0;i<34;i++){
  const a=i*2.399963, r=205+(i%9)*30, x=Math.cos(a)*r, z=Math.sin(a)*r;
  const h=18+(i%7)*4.5, w=19+(i%5)*5;
- const nearDungeon=dungeonPoints.some(d=>Math.hypot(d.x-x,d.z-z)<48);if(nearDungeon)continue;
+ const nearDungeon=dungeonPoints.some(d=>Math.hypot(d.x-x,d.z-z)<48);if(nearDungeon||inBiomeArea(x,z,18))continue;
  const ridge=sphere(world,1,7,mat('farRidge_'+i,farMountainMat[i%4]),x,4,z,w,h,w*.78);ridge.rotation.y=a*.35;solidCircles.push({x,z,r:w*1.04,label:'far ridge',kind:'mountain'});
 }
 for(let i=0;i<105;i++){
  const a=i*2.399963+.65, r=166+(i%39)*7.1, x=Math.cos(a)*r, z=Math.sin(a)*r;
- makeTree(x,z,.78+(i%5)*.11,false);
+ if(!inBiomeArea(x,z,8))makeTree(x,z,.78+(i%5)*.11,false);
 }
 for(let i=0;i<48;i++){
  const a=i*2.399963+1.7, r=176+(i%17)*12;
- makeRockNode(Math.cos(a)*r,Math.sin(a)*r,.72+(i%4)*.13);
+ const x=Math.cos(a)*r,z=Math.sin(a)*r;if(!inBiomeArea(x,z,8))makeRockNode(x,z,.72+(i%4)*.13);
 }
 for(let i=0;i<30;i++){
  const a=i*2.399963+.2,r=185+(i%11)*16;
- makeOreNode(Math.cos(a)*r,Math.sin(a)*r,'iron',.78+(i%3)*.12);
+ const x=Math.cos(a)*r,z=Math.sin(a)*r;if(!inBiomeArea(x,z,8))makeOreNode(x,z,'iron',.78+(i%3)*.12);
 }
 for(let i=0;i<18;i++){
  const a=i*2.399963+2.1,r=245+(i%7)*18;
- makeOreNode(Math.cos(a)*r,Math.sin(a)*r,'gem',.82+(i%3)*.1);
+ const x=Math.cos(a)*r,z=Math.sin(a)*r;if(!inBiomeArea(x,z,8))makeOreNode(x,z,'gem',.82+(i%3)*.1);
 }
 // Distant woodland floor detail is instanced to remain suitable for low-memory Chromebooks.
 const farGrassGeo=new THREE.ConeGeometry(.11,.46,4), farGrassMat=mat('farGrassMat',0x416d3c);
 const farGrass=new THREE.InstancedMesh(farGrassGeo,farGrassMat,950), farDummy=new THREE.Object3D();
-for(let i=0;i<950;i++){const a=i*2.399963,r=168+(i%310)*.95;farDummy.position.set(Math.cos(a)*r,.18,Math.sin(a)*r);farDummy.rotation.set(0,(i%11)*.23,0);farDummy.scale.setScalar(.65+(i%5)*.1);farDummy.updateMatrix();farGrass.setMatrixAt(i,farDummy.matrix);}farGrass.instanceMatrix.needsUpdate=true;world.add(farGrass);
+for(let i=0;i<950;i++){const a=i*2.399963,r=168+(i%310)*.95,x=Math.cos(a)*r,z=Math.sin(a)*r;farDummy.position.set(x,.18,z);farDummy.rotation.set(0,(i%11)*.23,0);farDummy.scale.setScalar(inBiomeArea(x,z,4)?0:(.65+(i%5)*.1));farDummy.updateMatrix();farGrass.setMatrixAt(i,farDummy.matrix);}farGrass.instanceMatrix.needsUpdate=true;world.add(farGrass);
 // A new outer exploration belt expands the world beyond the previous map edge.
-for(let i=0;i<64;i++){const a=i*2.399963+.3,r=505+(i%9)*13;const x=Math.cos(a)*r,z=Math.sin(a)*r;makeTree(x,z,.82+(i%4)*.13,false);}
-for(let i=0;i<24;i++){const a=i*2.399963+1.1,r=510+(i%7)*15;makeRockNode(Math.cos(a)*r,Math.sin(a)*r,.78+(i%3)*.14);}
-for(let i=0;i<18;i++){const a=i*2.399963+2.2,r=525+(i%6)*14;makeOreNode(Math.cos(a)*r,Math.sin(a)*r,'iron',.85+(i%3)*.12);}
-for(let i=0;i<10;i++){const a=i*2.399963+.7,r=565+(i%4)*13;makeOreNode(Math.cos(a)*r,Math.sin(a)*r,'gem',.9+(i%3)*.12);}
-for(let i=0;i<22;i++){const a=i*2.399963+.55,r=510+(i%6)*20,x=Math.cos(a)*r,z=Math.sin(a)*r,w=17+(i%4)*3;const peak=cone(world,w,32+(i%5)*5,7,mat('outerWorldPeak_'+i,[0x3e5a42,0x526b4c,0x344d3b,0x64754f][i%4]),x,12,z);peak.rotation.z=Math.sin(a)*.12;solidCircles.push({x,z,r:w*1.04,label:'outer mountain',kind:'mountain'});}
+for(let i=0;i<64;i++){const a=i*2.399963+.3,r=505+(i%9)*13;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(!inBiomeArea(x,z,10))makeTree(x,z,.82+(i%4)*.13,false);}
+for(let i=0;i<24;i++){const a=i*2.399963+1.1,r=510+(i%7)*15,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!inBiomeArea(x,z,10))makeRockNode(x,z,.78+(i%3)*.14);}
+for(let i=0;i<18;i++){const a=i*2.399963+2.2,r=525+(i%6)*14,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!inBiomeArea(x,z,10))makeOreNode(x,z,'iron',.85+(i%3)*.12);}
+for(let i=0;i<10;i++){const a=i*2.399963+.7,r=565+(i%4)*13,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!inBiomeArea(x,z,10))makeOreNode(x,z,'gem',.9+(i%3)*.12);}
+for(let i=0;i<22;i++){const a=i*2.399963+.55,r=510+(i%6)*20,x=Math.cos(a)*r,z=Math.sin(a)*r,w=17+(i%4)*3;if(inBiomeArea(x,z,18))continue;const peak=cone(world,w,32+(i%5)*5,7,mat('outerWorldPeak_'+i,[0x3e5a42,0x526b4c,0x344d3b,0x64754f][i%4]),x,12,z);peak.rotation.z=Math.sin(a)*.12;solidCircles.push({x,z,r:w*1.04,label:'outer mountain',kind:'mountain'});}
 
 // ---------- Player character: cute, stylized anime adventurer ----------
 const playerRig=new THREE.Group();playerRig.scale.setScalar(1.08);scene.add(playerRig);
@@ -850,6 +944,8 @@ function drawWorldMap(canvas){
  const grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#244a3c');grad.addColorStop(1,'#102c32');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
  // Forest texture dots beyond the settlement.
  for(let i=0;i<360;i++){const a=i*2.399,r=100+(i%120)*4.55,x=px(Math.cos(a)*r),y=py(Math.sin(a)*r);ctx.fillStyle=i%3?'#477d48':'#729b50';ctx.globalAlpha=.48;ctx.beginPath();ctx.arc(x,y,Math.max(1,s*.0025),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+ // Ice and desert zones are marked separately from the green wilderness.
+ for(const zone of biomeZones){const r=(zone.r/WORLD_LIMIT)*s*.47;ctx.globalAlpha=.62;ctx.fillStyle=zone.mapFill;ctx.beginPath();ctx.arc(px(zone.x),py(zone.z),r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=zone.id==='ice'?'#baf3ff':'#ffe0a0';ctx.lineWidth=Math.max(1,s*.004);ctx.stroke();ctx.fillStyle='#ffffff';ctx.font='bold '+Math.max(7,s*.026)+'px sans-serif';ctx.textAlign='center';ctx.fillText(zone.id==='ice'?'ICE':'DESERT',px(zone.x),py(zone.z));}
  // The irregular town wall and the four gate openings.
  ctx.beginPath();wallPts.forEach((p,i)=>{const x=px(p.x),y=py(p.z);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.closePath();ctx.strokeStyle='#d4c49a';ctx.lineWidth=Math.max(2,s*.009);ctx.stroke();
  for(const [x,z] of [[0,-77],[0,77],[77,0],[-77,0]]){ctx.fillStyle='#f6d37b';ctx.beginPath();ctx.arc(px(x),py(z),s*.012,0,Math.PI*2);ctx.fill();}
@@ -862,7 +958,7 @@ function drawWorldMap(canvas){
  // NPCs, monsters, dungeons and gathering points.
  for(const n of townspeople){ctx.fillStyle='#74dcff';ctx.beginPath();ctx.arc(px(n.group.position.x),py(n.group.position.z),s*.006,0,Math.PI*2);ctx.fill();}
  for(const a of animals){ctx.fillStyle=a.type==='Cat'?'#f1d6a0':'#f3f1d7';ctx.beginPath();ctx.arc(px(a.group.position.x),py(a.group.position.z),s*.005,0,Math.PI*2);ctx.fill();}
- const colors={Slime:'#7df5a4',Goblin:'#ead16c',Beast:'#e89ac7',Golem:'#bbcbd2',Harpy:'#d5a5ff',Boar:'#d88a59',Wisp:'#6ffbff'};
+ const colors={Slime:'#7df5a4',Goblin:'#ead16c',Beast:'#e89ac7',Golem:'#bbcbd2',Harpy:'#d5a5ff',Boar:'#d88a59',Wisp:'#6ffbff','Frost Wolf':'#d9f7ff','Ice Golem':'#72d9f2','Snow Wisp':'#bafaff','Glacier Titan':'#4fcaef','Sand Scorpion':'#d5a15c','Dune Stalker':'#f0d08c','Sun Djinn':'#ffdf79','Dune Colossus':'#c28a43'};
  for(const m of monsters){if(m.dead||m.inDungeon)continue;ctx.fillStyle=colors[m.type]||'#ff6868';ctx.beginPath();ctx.arc(px(m.group.position.x),py(m.group.position.z),s*.008,0,Math.PI*2);ctx.fill();}
  for(const d of dungeonPoints){ctx.fillStyle='#d19aff';ctx.beginPath();ctx.moveTo(px(d.x),py(d.z)-s*.012);ctx.lineTo(px(d.x)+s*.012,py(d.z));ctx.lineTo(px(d.x),py(d.z)+s*.012);ctx.lineTo(px(d.x)-s*.012,py(d.z));ctx.closePath();ctx.fill();}
  for(const r of resourceNodes){if(!r.active)continue;ctx.fillStyle=r.kind==='tree'?'#6bb75e':(r.kind==='iron'?'#b7c7d0':(r.kind==='gem'?'#47e2e0':'#aeb7b8'));ctx.fillRect(px(r.x)-s*.002,py(r.z)-s*.002,s*.004,s*.004);}
@@ -933,7 +1029,7 @@ $('careerClose').addEventListener('click',closeCareer);$('jobAction').addEventLi
 function toggleInventory(){inventoryOpen=!inventoryOpen;$('inventory').style.display=inventoryOpen?'block':'none';if(inventoryOpen&&mapOpen)toggleMap(false);if(inventoryOpen&&careerOpen)closeCareer();if(inventoryOpen&&document.pointerLockElement)document.exitPointerLock?.();}
 function setLocation(txt){$('location').textContent=txt;}
 function spawnDungeonEncounter(d){
- const guardDefs=[['Goblin',496.2,494.3],['Wisp',503.8,494.3]];
+ const guardTypes=d.guardTypes||['Goblin','Wisp'];const guardDefs=[[guardTypes[0],496.2,494.3],[guardTypes[1]||guardTypes[0],503.8,494.3]];
  for(let i=0;i<guardDefs.length;i++){const [type,x,z]=guardDefs[i],id='dungeon-guard:'+d.id+':'+i;let m=monsters.find(q=>q.id===id);if(!m){m=makeMonster(type,x,z,id);}m.inDungeon=true;m.dungeonId=d.id;m.group.visible=!m.dead;}
  const bossId='dungeon-boss:'+d.id;let boss=monsters.find(q=>q.id===bossId);if(!boss)boss=makeMonster(d.bossType,500,490.1,bossId);
  boss.inDungeon=true;boss.dungeonId=d.id;boss.isBoss=true;boss.group.scale.setScalar(boss.baseScale||1.62);boss.labelMesh.material=boss.labelMesh.material.clone();boss.labelMesh.material.map=makeLabelTexture(d.bossName.toUpperCase(),'#ffe3a0');boss.labelMesh.material.needsUpdate=true;
@@ -993,7 +1089,7 @@ function interact(){
   if(r.kind==='tree'&&player.tool!==2){toast('Tree kaatne ke liye Axe (2) equip karo.');return;}
   if(['rock','iron','gem'].includes(r.kind)&&player.tool!==3){toast('Mining ke liye Pickaxe (3) equip karo.');return;}
   if(r.kind==='tree'){if(r.falling){toast('Tree gir raha hai, thora intezar karo.');return;}r.chopHits=(r.chopHits||0)+1;r.requiredHits=r.requiredHits|| (3+(Math.abs(Math.floor(r.x*13+r.z*7))%2));r.hitShake=.18;attackAnim=.42;const left=Math.max(0,r.requiredHits-r.chopHits);if(left>0){toast('Chop! '+left+' hits baqi');return;}r.falling=true;r.fallProgress=0;r.fallDir=(Math.random()<.5?-1:1);toast('Tree girne wala hai!');return;}
-  r.active=false;r.respawnAt=Date.now()+300000+Math.random()*300000;r.mesh.visible=false;dirtySave=true;
+  r.active=false;r.respawnAt=Date.now()+600000;r.mesh.visible=false;dirtySave=true;
   if(r.kind==='rock'){const amount=3+(player.gear.pickaxe-1)*2;player.stone+=amount;player.stoneMined+=amount;toast('+'+amount+' Stone mined');}
   else if(r.kind==='iron'){const amount=2+(player.gear.pickaxe-1);player.iron=(player.iron||0)+amount;toast('+'+amount+' Iron Ore mined');}
   else if(r.kind==='gem'){const amount=1+(player.gear.pickaxe>=4?1:0);player.gems=(player.gems||0)+amount;toast('+'+amount+' Gem collected');}
@@ -1004,7 +1100,7 @@ function interact(){
 function damagePlayer(amount){if(player.invulnerable>0||(player.inside&&currentRoom!=='dungeon'))return;player.health-=amount;player.invulnerable=1.0;toast('Monster ne hit kiya! -'+amount+' HP');if(player.health<=0){player.health=100;if(player.inside&&currentRoom==='dungeon'){const safe=player.returnPos?player.returnPos.clone():new THREE.Vector3(0,0,36);interiorGroup.visible=false;player.inside=false;for(const m of monsters){if(m.inDungeon)m.group.visible=false;}player.pos.copy(safe);player.returnPos=null;currentRoom='';currentDungeon=null;playerVelocity.set(0,0,0);toast('Dungeon se retreat karna para. Town ke bahar respawn hue.');}else{player.pos.set(0,0,36);toast('Town mein respawn hue.');}player.yaw=0;player.wood=Math.max(0,player.wood-2);player.stone=Math.max(0,player.stone-2);}updateUI();dirtySave=true;saveGame();}
 function attack(){if(!gameStarted||inventoryOpen||mapOpen||careerOpen||paused||(player.inside&&currentRoom!=='dungeon')||!player.attackReady)return;player.attackReady=false;setTimeout(()=>player.attackReady=true,420);const forward=new THREE.Vector3(-Math.sin(playerRig.rotation.y),0,-Math.cos(playerRig.rotation.y));let hit=null,bd=5.4;
  for(const m of monsters){if(m.dead||m.sleeping)continue;if(player.inside){if(!m.inDungeon||m.dungeonId!==currentDungeon?.id)continue;}else if(m.inDungeon)continue;const to=new THREE.Vector3(m.group.position.x-player.pos.x,0,m.group.position.z-player.pos.z);const d=to.length();if(d<bd&&d>0&&forward.dot(to.normalize())>.05){bd=d;hit=m;}}
- attackAnim=.42;if(hit){const dmg=player.tool===1?34+(player.gear.sword-1)*13:(player.tool===2?18+(player.gear.axe-1)*7:12+(player.gear.pickaxe-1)*5);hit.hp-=dmg;hit.healthMesh.scale.x=Math.max(.05,hit.hp/hit.maxHp);hit.healthMesh.position.x=-(1.5-hit.healthMesh.scale.x*1.5)/2;toast(hit.type+' ko '+dmg+' damage!');if(hit.hp<=0){hit.dead=true;hit.respawnAt=Date.now()+300000+Math.random()*300000;if(hit.isBoss&&hit.dungeonId){for(const q of monsters){if(q.inDungeon&&q.dungeonId===hit.dungeonId){q.dead=true;q.respawnAt=hit.respawnAt;q.group.visible=false;}}}hit.group.visible=false;player.kills++;player.xp+=hit.xpReward||20;const reward=hit.isBoss?180:(hit.isDungeonGuard?18:6+Math.floor(Math.random()*8));player.coins+=reward;if(hit.isBoss){player.crystals+=2;toast('BOSS DEFEATED! +'+reward+' Coins · +2 Crystals');}else toast(hit.type+' defeated! +'+reward+' Coins');updateUI();dirtySave=true;saveGame();}}
+ attackAnim=.42;if(hit){const dmg=player.tool===1?34+(player.gear.sword-1)*13:(player.tool===2?18+(player.gear.axe-1)*7:12+(player.gear.pickaxe-1)*5);hit.hp-=dmg;hit.healthMesh.scale.x=Math.max(.05,hit.hp/hit.maxHp);hit.healthMesh.position.x=-(1.5-hit.healthMesh.scale.x*1.5)/2;toast(hit.type+' ko '+dmg+' damage!');if(hit.hp<=0){hit.dead=true;hit.respawnAt=Date.now()+600000;if(hit.isBoss&&hit.dungeonId){for(const q of monsters){if(q.inDungeon&&q.dungeonId===hit.dungeonId){q.dead=true;q.respawnAt=hit.respawnAt;q.group.visible=false;}}}hit.group.visible=false;player.kills++;player.xp+=hit.xpReward||20;const reward=hit.isBoss?180:(hit.isDungeonGuard?18:6+Math.floor(Math.random()*8));player.coins+=reward;if(hit.isBoss){player.crystals+=2;toast('BOSS DEFEATED! +'+reward+' Coins · +2 Crystals');}else toast(hit.type+' defeated! +'+reward+' Coins');updateUI();dirtySave=true;saveGame();}}
  else toast(player.tool===1?'Sword swing! Koi monster range mein nahi.':'Tool swing!');}
 function drinkPotion(){if(player.potions<=0){toast('Health potion khatam.');return;}if(player.health>=100){toast('Health already full hai.');return;}player.potions--;player.health=Math.min(100,player.health+40);toast('+40 Health');updateUI();dirtySave=true;saveGame();}
 
@@ -1099,7 +1195,7 @@ function updateResourceRespawns(){
 function updateTreeChops(dt){
  for(const node of resourceNodes){if(node.kind!=='tree')continue;
   if(node.falling){node.fallProgress=Math.min(1,node.fallProgress+dt*1.15);const t=node.fallProgress,ease=t*t*(3-2*t);node.mesh.rotation.z=node.fallDir*ease*1.48;node.mesh.rotation.x=Math.sin(ease*Math.PI)*.08;
-   if(t>=1){node.falling=false;node.active=false;node.respawnAt=Date.now()+300000+Math.random()*300000;node.mesh.visible=false;node.mesh.rotation.set(0,0,0);const amount=3+(player.gear.axe-1)*2;player.wood+=amount;player.woodGathered+=amount;player.xp+=5;dirtySave=true;updateUI();saveGame();toast('Tree gir gaya! +'+amount+' Wood');}
+   if(t>=1){node.falling=false;node.active=false;node.respawnAt=Date.now()+600000;node.mesh.visible=false;node.mesh.rotation.set(0,0,0);const amount=3+(player.gear.axe-1)*2;player.wood+=amount;player.woodGathered+=amount;player.xp+=5;dirtySave=true;updateUI();saveGame();toast('Tree gir gaya! +'+amount+' Wood');}
   }else if(node.hitShake>0){node.hitShake=Math.max(0,node.hitShake-dt);const amp=node.hitShake*1.8;node.mesh.rotation.z=Math.sin(clock.elapsedTime*45)*amp;node.mesh.rotation.x=Math.cos(clock.elapsedTime*39)*amp*.45;if(node.hitShake===0)node.mesh.rotation.set(0,0,0);}
  }
 }
@@ -1108,7 +1204,7 @@ function updateMonsters(dt){
  for(const m of monsters){if(m.dead)continue;if(m.inDungeon){if(!dungeonMode||m.dungeonId!==currentDungeon?.id)continue;}else if(dungeonMode)continue;
   if(m.isBoss&&m.sleeping){const guardsLeft=monsters.some(q=>q.inDungeon&&q.dungeonId===m.dungeonId&&!q.isBoss&&!q.dead);if(!guardsLeft){m.sleeping=false;m.group.visible=true;toast(currentDungeon?.bossName+' awakens!');}else{m.group.visible=false;continue;}}
   m.attackTimer-=dt;const dx=player.pos.x-m.group.position.x,dz=player.pos.z-m.group.position.z,d=Math.hypot(dx,dz);const t=clock.elapsedTime+m.phase;
-  if(m.type==='Harpy'||m.type==='Ash Drake')m.group.position.y=(m.type==='Ash Drake'?2.8:2.3)+Math.sin(t*3.1)*.62;else if(m.type==='Wisp'||m.type==='Void Warden')m.group.position.y=1.6+Math.sin(t*2.6)*.62;else if(m.type==='Slime')m.group.position.y=Math.max(0,Math.sin(t*2.1))*Math.min(1.1,d/12);else m.group.position.y=Math.sin(t*2.5)*.08;
+  if(m.type==='Harpy'||m.type==='Ash Drake')m.group.position.y=(m.type==='Ash Drake'?2.8:2.3)+Math.sin(t*3.1)*.62;else if(m.type==='Wisp'||m.type==='Void Warden'||m.type==='Snow Wisp'||m.type==='Sun Djinn')m.group.position.y=1.6+Math.sin(t*2.6)*.62;else if(m.type==='Slime')m.group.position.y=Math.max(0,Math.sin(t*2.1))*Math.min(1.1,d/12);else m.group.position.y=Math.sin(t*2.5)*.08;
   if(m.body&&!m.isBoss){m.body.scale.y=(m.type==='Slime'?1:1)+Math.sin(t*4)*.055;m.body.rotation.z=(m.type==='Golem'?Math.sin(t*1.2)*.025:Math.sin(t*2.4)*.018);}
   if(m.type==='Boar'||m.type==='Beast'){m.chargeTimer-=dt;if(m.chargeDuration>0)m.chargeDuration-=dt;else if(m.chargeTimer<=0&&d<16){m.chargeDuration=m.type==='Boar'?1.05:.72;m.chargeTimer=m.type==='Boar'?6.2:5.2;}}
   if(d<34){const range=m.attackRange||1.9;if(d>range){let speed=m.speed;if(m.type==='Boar'&&d<16)speed*=m.chargeDuration>0?3.0:1.6;if(m.type==='Beast'&&d<13)speed*=m.chargeDuration>0?2.5:1.0;if(m.isBoss&&m.type==='Ash Drake'&&d<18)speed*=1.45;const nx=m.group.position.x+(dx/d)*speed*dt,nz=m.group.position.z+(dz/d)*speed*dt;if(!wallCollision(nx,m.group.position.z,false)&&(!insideTown(nx,m.group.position.z)||dungeonMode))m.group.position.x=nx;if(!wallCollision(m.group.position.x,nz,false)&&(!insideTown(m.group.position.x,nz)||dungeonMode))m.group.position.z=nz;m.group.rotation.y=Math.atan2(-dx,-dz);if(m.isBoss&&m.type==='Mossfang Treant')m.group.rotation.z=Math.sin(t*2)*.035;}
@@ -1149,7 +1245,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   for(const b of waterfallBits){if(b.isMesh&&b.geometry.type==='TorusGeometry'){b.rotation.z+=dt*.12;continue;}b.position.y-=dt*5.5;if(b.position.y<2)b.position.y=19;}
   windmill.hub.rotation.z+=dt*1.05;
   saveClock+=dt;if(saveClock>4){saveClock=0;saveGame();}
-  if(!player.inside&&player.pos.x>30&&player.pos.x<58&&player.pos.z>-65&&player.pos.z<-18)setLocation('Waterfall Ravine');else if(!player.inside&&insideTown(player.pos.x,player.pos.z))setLocation('Frontier Town');else if(player.inside)setLocation(currentRoom==='dungeon'?'Dungeon Interior':(currentRoom==='hall'?'Town Hall Interior':'House Interior'));else setLocation('Beyond the Town Walls');
+  if(!player.inside&&player.pos.x>30&&player.pos.x<58&&player.pos.z>-65&&player.pos.z<-18)setLocation('Waterfall Ravine');else if(!player.inside&&insideTown(player.pos.x,player.pos.z))setLocation('Frontier Town');else if(player.inside)setLocation(currentRoom==='dungeon'?'Dungeon Interior':(currentRoom==='hall'?'Town Hall Interior':'House Interior'));else{const zone=biomeAt(player.pos.x,player.pos.z);setLocation(zone?zone.name:'Beyond the Town Walls');}
  }
  renderer.render(scene,camera);
 }
