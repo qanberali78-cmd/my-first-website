@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>R78: Frontier Town — Prototype 15</title>
+<title>R78: Frontier Town — Prototype 16</title>
 <style>
 :root{--blue:#4db8ff;--panel:rgba(9,18,27,.88);--line:rgba(155,211,255,.24);--text:#eef7ff;--muted:#a9c0d2;--gold:#ffc866}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1720;color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}canvas{display:block;width:100%;height:100%;outline:none}
@@ -88,7 +88,7 @@
     <div class="careerFoot" id="careerFoot">Har upgrade ke liye Wood, Stone aur Coins chahiye. Level 4 aur 5 ke liye boss Crystals bhi chahiye.</div>
   </div>
 </div>
-<div id="notice">Prototype 15 · Three equal-size biomes · Three gate routes · 10-minute respawns</div>
+<div id="notice">Prototype 15 · Prototype 16 · Direct ice, desert and forest gate routes · 10-minute respawns</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.js';
 
@@ -150,6 +150,10 @@ const biomeZones=[
  {id:'desert',name:'Sunscorch Desert',title:'SUNSCORCH · DESERT BIOME',x:625,z:0,r:390,ground:0xdab66f,accent:0xf0bd59,mapFill:'#d7a653'},
  {id:'forest',name:'Greenveil Forest',title:'GREENVEIL · FOREST BIOME',x:0,z:625,r:390,ground:0x315b37,accent:0x83b96b,mapFill:'#3e7547'}
 ];
+// Clear, direct lanes connect each town gate to its matching biome.
+function isBiomeRouteCorridor(x,z){
+ return (Math.abs(x)<58&&z< -82&&z> -610)||(Math.abs(z)<58&&x>82&&x<610)||(Math.abs(x)<58&&z>82&&z<610);
+}
 function zoneBoundaryRadius(zone,angle){
  const seed=zone.id==='ice' ? 0.7 : (zone.id==='desert' ? 1.9 : 3.2);
  return zone.r*(1+.055*Math.sin(angle*3+seed)+.035*Math.sin(angle*7+seed*1.7)+.02*Math.cos(angle*11-seed));
@@ -162,16 +166,18 @@ function inBiomeArea(x,z,pad=0){
 }
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),grassMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.04;ground.receiveShadow=true;world.add(ground);
 // Rolling foothills remain around the town and between the three large territories.
-for(let i=0;i<34;i++){const angle=i/34*Math.PI*2,r=154+(i%5)*4,x=Math.cos(angle)*r,z=Math.sin(angle)*r;const hill=sphere(world,1,7,mat('hill'+i,i%3===0?0x7eaa65:0x6e995b),x,-1.9,z,15,2.8,11);solidCircles.push({x,z,r:15.2,label:'rolling hill',kind:'mountain'});}
+for(let i=0;i<34;i++){const angle=i/34*Math.PI*2,r=154+(i%5)*4,x=Math.cos(angle)*r,z=Math.sin(angle)*r;if(isBiomeRouteCorridor(x,z))continue;const hill=sphere(world,1,7,mat('hill'+i,i%3===0?0x7eaa65:0x6e995b),x,-1.9,z,15,2.8,11);solidCircles.push({x,z,r:15.2,label:'rolling hill',kind:'mountain'});}
 const mountainColors=[0x3e5c3c,0x526b43,0x354f39,0x687653,0x405b42];
 for(let i=0;i<52;i++){
  const angle=i*2.399963,ring=91+(i%8)*9,x=Math.cos(angle)*ring,z=Math.sin(angle)*ring;
+ if(isBiomeRouteCorridor(x,z))continue;
  const h=7+(i%6)*2.7,w=9+(i%5)*2.2;
  const hill=sphere(world,1,7,mat('outerRidge_'+i,mountainColors[i%mountainColors.length]),x,-1.0,z,w,h,w*.82);
  hill.rotation.y=angle*.4;hill.rotation.z=Math.sin(angle)*.08;solidCircles.push({x,z,r:w*1.04,label:'green ridge',kind:'mountain'});
 }
 for(let i=0;i<16;i++){
  const angle=i*Math.PI/8,ring=143+(i%3)*5,x=Math.cos(angle)*ring,z=Math.sin(angle)*ring,peakRadius=13+(i%4)*2;
+ if(isBiomeRouteCorridor(x,z))continue;
  const peak=cone(world,peakRadius,27+(i%5)*4,6,mat('farPeak_'+i,i%2?0x526b50:0x3b5545),x,10,z);
  peak.rotation.z=Math.cos(angle)*.12;solidCircles.push({x,z,r:peakRadius*1.06,label:'mountain peak',kind:'mountain'});
 }
@@ -718,6 +724,11 @@ function buildBiomeTrail(x,z,w,d,material=pathMat,rotation=0){
 buildBiomeTrail(0,-440,16,720,cobbleMat);
 buildBiomeTrail(440,0,16,720,pathMat,Math.PI/2);
 buildBiomeTrail(0,440,16,720,cobbleMat);
+// Biome-colored open ground reaches right from each gate; no central forest strip.
+function biomeRouteGround(x,z,w,d,color,rotation=0){const m=mat('routeGround_'+color,color,.98);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);mesh.rotation.x=-Math.PI/2;mesh.rotation.z=rotation;mesh.position.set(x,.085,z);mesh.receiveShadow=true;world.add(mesh);}
+biomeRouteGround(0,-385,104,610,0xd9edf4);
+biomeRouteGround(385,0,610,104,0xdab66f,Math.PI/2);
+biomeRouteGround(0,385,104,610,0x315b37);
 for(const zone of biomeZones)buildBiomeTerrain(zone);
 
 // Extra wilderness density:
@@ -726,12 +737,12 @@ for(const zone of biomeZones)buildBiomeTerrain(zone);
 for(let i=0;i<104;i++){
   const a=i*2.399963+0.37, r=82+(i%13)*5.4+(Math.sin(i*1.13)*4);
   const x=Math.cos(a)*r,z=Math.sin(a)*r;
-  if(Math.hypot(x,z)<78)continue;
+  if(Math.hypot(x,z)<78||isBiomeRouteCorridor(x,z))continue;
   makeTree(x,z,.82+(i%6)*.12,false);
 }
 for(let i=0;i<42;i++){
   const a=i*2.399963+1.2,r=84+(i%8)*9;
-  makeRockNode(Math.cos(a)*r,Math.sin(a)*r,.8+(i%4)*.18);
+  const x=Math.cos(a)*r,z=Math.sin(a)*r;if(!isBiomeRouteCorridor(x,z))makeRockNode(x,z,.8+(i%4)*.18);
 }
 // Iron and gem outcrops use the same Pickaxe interaction and persist in the existing harvest save list.
 function makeOreNode(x,z,kind,scale=1){
