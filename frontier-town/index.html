@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>R78: Frontier Town — Prototype 13</title>
+<title>R78: Frontier Town — Prototype 15</title>
 <style>
 :root{--blue:#4db8ff;--panel:rgba(9,18,27,.88);--line:rgba(155,211,255,.24);--text:#eef7ff;--muted:#a9c0d2;--gold:#ffc866}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1720;color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}canvas{display:block;width:100%;height:100%;outline:none}
@@ -34,16 +34,16 @@
 </head>
 <body>
 <div id="intro"><div id="introCard">
-  <div style="font-size:12px;font-weight:800;color:#65c8ff;letter-spacing:3px;margin-bottom:12px">R78 GAME STUDIOS · PROTOTYPE 11</div>
+  <div style="font-size:12px;font-weight:800;color:#65c8ff;letter-spacing:3px;margin-bottom:12px">R78 GAME STUDIOS · PROTOTYPE 15</div>
   <h1>FRONTIER <span>TOWN</span></h1>
-  <div class="sub">Frontier ke forests explore karo, 10 dungeons ke guards ko harao, bosses ko challenge karo aur monsters ke respawn cycles ke saath wilderness explore karte raho.</div>
+  <div class="sub">Town ke teen gates se Ice, Desert aur Forest ke barabar bare regions tak jao. 14 dungeons, unique monsters aur poora open wilderness explore karo.</div>
   <div id="features">
     <div class="feature">🏰 <b>Medieval European Town</b> — stone streets, timber houses aur bazaar</div>
     <div class="feature">🌲 <b>Dark Wilderness</b> — rugged hills, deep forest, iron aur gems</div><div class="feature">🏛️ <b>Museum & Animal Park</b> — unique museum interior, zoo, dogs, cats, sheep aur deer</div>
     <div class="feature">👾 <b>Wilderness Combat</b> — unique monster damage, guard squads aur AI</div>
     <div class="feature">⚔️ <b>Gear Progression</b> — sword, axe aur pickaxe level 1–5</div>
     <div class="feature">📜 <b>Town Jobs</b> — lumberjack, gardener, guard aur merchant jobs</div>
-    <div class="feature">🕳️ <b>10 Boss Dungeons</b> — har cave mein guards, boss aur 5–10 minute respawn</div>
+    <div class="feature">🕳️ <b>14 Boss Dungeons</b> — har cave mein guards, boss aur 5–10 minute respawn</div>
   </div>
   <button id="start">ENTER THE FRONTIER</button><button id="newWorld">NEW WORLD</button>
   <div id="saveNote" class="saveNote">Auto-save: resources, monsters aur progress har kuch seconds baad save hogi.</div>
@@ -68,7 +68,7 @@
   <div id="mapModal"><div id="mapCard" class="panel">
     <div id="mapTitleRow"><span>🗺️ FRONTIER WORLD MAP</span><button id="mapClose">CLOSE · M</button></div>
     <canvas id="bigMap" width="720" height="720"></canvas>
-    <div id="mapLegend">🔵 You · 🟢 Townspeople · 🐾 Animals · 🟣 Dungeons · 🌲 Trees · ⛓️ Iron · 💎 Gems · 🏛️ Museum · 🐑 Animal Park · 🟡 Town Hall · 🌬️ Windmill</div>
+    <div id="mapLegend">🔵 You · 🟢 Townspeople · 🐾 Animals · 🟣 Dungeons · ❄️ Ice · 🏜️ Desert · 🌲 Forest · 🏰 Three town gates</div>
   </div></div>
   <div id="inventory" class="panel"><h2>🎒 Inventory</h2><p>Resources, currency aur upgraded gear.</p><div class="invGrid">
     <div class="invItem">🪵 Wood <strong id="invWood">0</strong></div><div class="invItem">🪨 Stone <strong id="invStone">0</strong></div><div class="invItem">⛓️ Iron <strong id="invIron">0</strong></div><div class="invItem">💠 Gems <strong id="invGems">0</strong></div>
@@ -88,15 +88,15 @@
     <div class="careerFoot" id="careerFoot">Har upgrade ke liye Wood, Stone aur Coins chahiye. Level 4 aur 5 ke liye boss Crystals bhi chahiye.</div>
   </div>
 </div>
-<div id="notice">Prototype 14 · Three biomes · Unique monsters & dungeons · 10-minute respawns</div>
+<div id="notice">Prototype 15 · Three equal-size biomes · Three gate routes · 10-minute respawns</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.js';
 
 // ---------- Core setup ----------
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xb9e5f5);
-scene.fog = new THREE.Fog(0xb9e5f5, 225, 620);
-const camera = new THREE.PerspectiveCamera(57, innerWidth/innerHeight, 0.1, 900);
+scene.fog = new THREE.Fog(0xb9e5f5, 420, 1180);
+const camera = new THREE.PerspectiveCamera(57, innerWidth/innerHeight, 0.1, 1650);
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -143,33 +143,40 @@ function groundPatch(x,z,w,d,material=pathMat,rot=0) { const m=new THREE.Mesh(ne
 function markShadows(root,cast=true){root.traverse(o=>{if(o.isMesh){o.castShadow=cast;o.receiveShadow=true;}});}
 function makeLabelTexture(text,color='#fff4d2'){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#4b3022';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#d6ad63';ctx.lineWidth=9;ctx.strokeRect(8,8,496,112);ctx.fillStyle=color;ctx.font='bold '+Math.max(23,Math.min(48,Math.floor(430/Math.max(8,text.length))))+'px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,66,470);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;}
 
-// ---------- Expanded terrain and open town ----------
-const WORLD_LIMIT=650;
+// ---------- Expanded terrain and equal-size open biomes ----------
+const WORLD_LIMIT=1120;
 const biomeZones=[
- {id:'ice',name:'Frostreach',title:'FROSTREACH · ICE BIOME',x:-365,z:-335,r:122,ground:0xd9edf4,accent:0x78d8ef,mapFill:'#74bcd0'},
- {id:'desert',name:'Sunscorch Desert',title:'SUNSCORCH · DESERT BIOME',x:365,z:-335,r:122,ground:0xdab66f,accent:0xf0bd59,mapFill:'#d7a653'}
+ {id:'ice',name:'Frostreach',title:'FROSTREACH · ICE BIOME',x:0,z:-625,r:390,ground:0xd9edf4,accent:0x78d8ef,mapFill:'#74bcd0'},
+ {id:'desert',name:'Sunscorch Desert',title:'SUNSCORCH · DESERT BIOME',x:625,z:0,r:390,ground:0xdab66f,accent:0xf0bd59,mapFill:'#d7a653'},
+ {id:'forest',name:'Greenveil Forest',title:'GREENVEIL · FOREST BIOME',x:0,z:625,r:390,ground:0x315b37,accent:0x83b96b,mapFill:'#3e7547'}
 ];
-function biomeAt(x,z){return biomeZones.find(b=>Math.hypot(x-b.x,z-b.z)<=b.r)||null;}
-function inBiomeArea(x,z,pad=0){return biomeZones.some(b=>Math.hypot(x-b.x,z-b.z)<=b.r+pad);}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),grassMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.04;ground.receiveShadow=true;world.add(ground);
-// Broad, softly rolling hills frame the expanded forest.
-for(let i=0;i<34;i++){const a=i/34*Math.PI*2;const r=154+(i%5)*4,x=Math.cos(a)*r,z=Math.sin(a)*r;const hill=sphere(world,1,7,mat('hill'+i, i%3===0?0x7eaa65:0x6e995b),x,-1.9,z,15,2.8,11);solidCircles.push({x,z,r:15.2,label:'rolling hill',kind:'mountain'});}
-// Rugged outer landscape: overlapping ridgelines, foothills and dark forest valleys.
+function zoneBoundaryRadius(zone,angle){
+ const seed=zone.id==='ice' ? 0.7 : (zone.id==='desert' ? 1.9 : 3.2);
+ return zone.r*(1+.055*Math.sin(angle*3+seed)+.035*Math.sin(angle*7+seed*1.7)+.02*Math.cos(angle*11-seed));
+}
+function biomeAt(x,z){
+ return biomeZones.find(zone=>{const dx=x-zone.x,dz=z-zone.z,angle=Math.atan2(dz,dx);return Math.hypot(dx,dz)<=zoneBoundaryRadius(zone,angle);})||null;
+}
+function inBiomeArea(x,z,pad=0){
+ return biomeZones.some(zone=>{const dx=x-zone.x,dz=z-zone.z,angle=Math.atan2(dz,dx);return Math.hypot(dx,dz)<=zoneBoundaryRadius(zone,angle)+pad;});
+}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),grassMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.04;ground.receiveShadow=true;world.add(ground);
+// Rolling foothills remain around the town and between the three large territories.
+for(let i=0;i<34;i++){const angle=i/34*Math.PI*2,r=154+(i%5)*4,x=Math.cos(angle)*r,z=Math.sin(angle)*r;const hill=sphere(world,1,7,mat('hill'+i,i%3===0?0x7eaa65:0x6e995b),x,-1.9,z,15,2.8,11);solidCircles.push({x,z,r:15.2,label:'rolling hill',kind:'mountain'});}
 const mountainColors=[0x3e5c3c,0x526b43,0x354f39,0x687653,0x405b42];
 for(let i=0;i<52;i++){
- const a=i*2.399963,ring=91+(i%8)*9;
- const x=Math.cos(a)*ring,z=Math.sin(a)*ring;
+ const angle=i*2.399963,ring=91+(i%8)*9,x=Math.cos(angle)*ring,z=Math.sin(angle)*ring;
  const h=7+(i%6)*2.7,w=9+(i%5)*2.2;
  const hill=sphere(world,1,7,mat('outerRidge_'+i,mountainColors[i%mountainColors.length]),x,-1.0,z,w,h,w*.82);
- hill.rotation.y=a*.4;hill.rotation.z=Math.sin(a)*.08;solidCircles.push({x,z,r:w*1.04,label:'green ridge',kind:'mountain'});
+ hill.rotation.y=angle*.4;hill.rotation.z=Math.sin(angle)*.08;solidCircles.push({x,z,r:w*1.04,label:'green ridge',kind:'mountain'});
 }
 for(let i=0;i<16;i++){
- const a=i*Math.PI/8,ring=143+(i%3)*5,x=Math.cos(a)*ring,z=Math.sin(a)*ring;
- const peakRadius=13+(i%4)*2;const peak=cone(world,peakRadius,27+(i%5)*4,6,mat('farPeak_'+i,i%2?0x526b50:0x3b5545),x,10,z);
- peak.rotation.z=Math.cos(a)*.12;solidCircles.push({x,z,r:peakRadius*1.06,label:'mountain peak',kind:'mountain'});
+ const angle=i*Math.PI/8,ring=143+(i%3)*5,x=Math.cos(angle)*ring,z=Math.sin(angle)*ring,peakRadius=13+(i%4)*2;
+ const peak=cone(world,peakRadius,27+(i%5)*4,6,mat('farPeak_'+i,i%2?0x526b50:0x3b5545),x,10,z);
+ peak.rotation.z=Math.cos(angle)*.12;solidCircles.push({x,z,r:peakRadius*1.06,label:'mountain peak',kind:'mountain'});
 }
 
-// A hand-shaped perimeter with four deliberate openings at the cardinal points.
+// A hand-shaped perimeter with three deliberate openings at the cardinal points.
 const wallPts=[];const n=32;
 for(let i=0;i<n;i++){
   const a=i/n*Math.PI*2;
@@ -179,7 +186,7 @@ for(let i=0;i<n;i++){
 }
 function isGateGap(mid){
   return (mid.z < -67 && Math.abs(mid.x)<11.5) || (mid.z > 67 && Math.abs(mid.x)<11.5) ||
-         (mid.x > 67 && Math.abs(mid.z)<11.5) || (mid.x < -67 && Math.abs(mid.z)<11.5);
+         (mid.x > 67 && Math.abs(mid.z)<11.5);
 }
 for(let i=0;i<n;i++){
   const a=wallPts[i], b=wallPts[(i+1)%n], mid=new THREE.Vector3().addVectors(a,b).multiplyScalar(.5);
@@ -253,17 +260,16 @@ function buildGate(x,z,rotation,label){
   markShadows(g,true);
   const gate={group:g,x,z,rotation,label,leafPivots,open:false,anim:0};gateObjects.push(gate);return gate;
 }
-buildGate(0,-77,0,'NORTH GATE');
-buildGate(0,77,0,'SOUTH GATE');
-buildGate(77,0,Math.PI/2,'EAST GATE');
-buildGate(-77,0,-Math.PI/2,'WEST GATE');
-// Four broad cobbled roads connect each gate with the distant Town Hall and central market.
+buildGate(0,-77,0,'NORTH · ICE');
+buildGate(77,0,Math.PI/2,'EAST · DESERT');
+buildGate(0,77,0,'SOUTH · FOREST');
+// Three cobbled roads connect the biome gates with the Town Hall and central market.
 const cobbleMat=mat('medievalCobble',0xb5a07b);
 groundPatch(0,-40,13,74,cobbleMat);groundPatch(0,40,13,74,cobbleMat);
-groundPatch(40,0,13,74,pathMat,Math.PI/2);groundPatch(-40,0,13,74,pathMat,Math.PI/2);
+groundPatch(40,0,13,74,pathMat,Math.PI/2);
 groundPatch(0,0,39,31,pathMat);
 // Small paved aprons outside each entrance.
-for(const p of [[0,-87],[0,87],[87,0],[-87,0]])groundPatch(p[0],p[1],20,24,pathMat,p[0]===0?0:Math.PI/2);
+for(const p of [[0,-87],[0,87],[87,0]])groundPatch(p[0],p[1],20,24,pathMat,p[0]===0?0:Math.PI/2);
 // Plaza, small paths and decorative lamps.
 groundPatch(0,0,38,32,pathMat);groundPatch(-25,-3,7,48,pathMat,Math.PI/2);groundPatch(25,3,7,48,pathMat,Math.PI/2);groundPatch(0,-25,8,42,pathMat);groundPatch(0,25,8,42,pathMat);
 function lamp(x,z){cylinder(world,.13,.18,3,7,darkStone,x,1.5,z);sphere(world,.42,7,mat('lampGlow',0xffd27b,.4,{emissive:0x9d5a12,emissiveIntensity:.5}),x,3.2,z);}
@@ -611,43 +617,53 @@ buildDungeon(53,-132,'Crystal Hollow','Void Warden','Void Warden',0x685b9b);
 buildDungeon(-220,-185,'Frostbite Grotto','Frostfang Alpha','Beast',0x75a9d6);
 buildDungeon(230,-180,'Ember Cavern','Cinder Titan','Golem',0xc46c43);
 buildDungeon(-270,115,'Thornroot Burrow','Ancient Thornbeast','Mossfang Treant',0x587b45);
-buildDungeon(185,275,'Stormspire Ruins','Tempest Harpy Queen','Harpy',0x9b7dd6);
-buildDungeon(-80,300,'Sunken Archive','Drowned Oracle','Wisp',0x458d9b);
+buildDungeon(125,520,'Stormspire Ruins','Tempest Harpy Queen','Harpy',0x9b7dd6);
+buildDungeon(-135,735,'Sunken Archive','Drowned Oracle','Wisp',0x458d9b);
 buildDungeon(330,80,'Obsidian Depths','Ironhide Warlord','Boar',0x554b57);
-buildDungeon(-415,-335,'Frostbite Sanctum','Glacier Titan','Glacier Titan',0x76d9ef,'ice',['Frost Wolf','Snow Wisp']);
-buildDungeon(-330,-415,'Shiverdeep Cavern','Frostheart Golem','Ice Golem',0xa4e5f3,'ice',['Frost Wolf','Ice Golem']);
-buildDungeon(415,-335,'Sunken Sun Temple','Dune Colossus','Dune Colossus',0xe9b254,'desert',['Sand Scorpion','Dune Stalker']);
-buildDungeon(330,-415,'Mirage Vault','Mirage Djinn','Sun Djinn',0xffbd56,'desert',['Sand Scorpion','Sun Djinn']);
+buildDungeon(-125,-665,'Frostbite Sanctum','Glacier Titan','Glacier Titan',0x76d9ef,'ice',['Frost Wolf','Snow Wisp']);
+buildDungeon(125,-585,'Shiverdeep Cavern','Frostheart Golem','Ice Golem',0xa4e5f3,'ice',['Frost Wolf','Ice Golem']);
+buildDungeon(665,-125,'Sunken Sun Temple','Dune Colossus','Dune Colossus',0xe9b254,'desert',['Sand Scorpion','Dune Stalker']);
+buildDungeon(585,125,'Mirage Vault','Mirage Djinn','Sun Djinn',0xffbd56,'desert',['Sand Scorpion','Sun Djinn']);
 
-// ---------- Ice and desert biome landscapes ----------
+// ---------- Three large, equal-size biome landscapes ----------
 function buildBiomeTerrain(zone){
- const floor=new THREE.Mesh(new THREE.CircleGeometry(zone.r,72),mat(zone.id+'Ground',zone.ground,.98));
- floor.rotation.x=-Math.PI/2;floor.position.set(zone.x,.026,zone.z);world.add(floor);
- const edge=new THREE.Mesh(new THREE.TorusGeometry(zone.r-1,1.25,5,72),mat(zone.id+'Edge',zone.accent,.65,{metalness:.12}));
- edge.rotation.x=Math.PI/2;edge.position.set(zone.x,.06,zone.z);world.add(edge);
- const titleMat=new THREE.MeshBasicMaterial({map:makeLabelTexture(zone.title,zone.id==='ice'?'#e9fbff':'#fff0c7'),side:THREE.DoubleSide});
- const title=new THREE.Mesh(new THREE.PlaneGeometry(19,4.7),titleMat);title.position.set(zone.x,13,zone.z+8);world.add(title);
+ const segments=96,seed=zone.id==='ice' ? 0.7 : (zone.id==='desert' ? 1.9 : 3.2);
+ const geometry=new THREE.CircleGeometry(zone.r,segments),vertices=geometry.attributes.position;
+ for(let i=1;i<vertices.count;i++){
+  const lx=vertices.getX(i),ly=vertices.getY(i),angle=Math.atan2(-ly,lx),radius=zoneBoundaryRadius(zone,angle)/zone.r;
+  vertices.setX(i,lx*radius);vertices.setY(i,ly*radius);vertices.setZ(i,.045*Math.sin(angle*5+seed)+.025*Math.cos(angle*9-seed));
+ }
+ geometry.computeVertexNormals();
+ const floor=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:zone.ground,roughness:.98,side:THREE.DoubleSide,flatShading:true}));
+ floor.rotation.x=-Math.PI/2;floor.position.set(zone.x,.028,zone.z);floor.receiveShadow=true;world.add(floor);
+ const labelColor=zone.id==='ice'?'#e9fbff':(zone.id==='desert'?'#fff0c7':'#eaffdf');
+ const titleMat=new THREE.MeshBasicMaterial({map:makeLabelTexture(zone.title,labelColor),side:THREE.DoubleSide});
+ const title=new THREE.Mesh(new THREE.PlaneGeometry(34,6),titleMat);title.position.set(zone.x,17,zone.z+12);world.add(title);
  if(zone.id==='ice'){
   const snow=mat('frostSnow',0xe6f3f7,.96),ice=mat('frostIce',0x8dcbdc,.34,{metalness:.18}),deepIce=mat('frostDeepIce',0x579eb8,.32,{metalness:.2});
-  for(let i=0;i<11;i++){
-   const a=i*2.399963,r=72+(i%3)*10,h=22+(i%5)*4,w=8+(i%4)*2,x=zone.x+Math.cos(a)*r,z=zone.z+Math.sin(a)*r;
-   const peak=cone(world,w,h,6,snow,x,h/2,z);peak.rotation.z=Math.sin(a)*.08;
-   sphere(world,1,7,snow,x,.3,z,w*1.65,1.05,w*1.25);
+  for(let i=0;i<34;i++){
+   const angle=i*2.399963,rad=zone.r*(.42+(i%8)*.062),h=24+(i%7)*6.2,w=10+(i%5)*3.1,x=zone.x+Math.cos(angle)*rad,z=zone.z+Math.sin(angle)*rad;
+   if(Math.abs(x-zone.x)<35)continue;const peak=cone(world,w,h,6,snow,x,h/2,z);peak.rotation.z=Math.sin(angle)*.1;
+   sphere(world,1,7,snow,x,.35,z,w*1.55,1.05,w*1.3);
   }
-  for(let i=0;i<13;i++){
-   const a=i*2.399963+.7,r=30+(i%5)*9,h=5+(i%4)*2,x=zone.x+Math.cos(a)*r,z=zone.z+Math.sin(a)*r;
-   const crystal=cone(world,.9+(i%3)*.35,h,6,i%3?ice:deepIce,x,h/2,z);crystal.rotation.z=Math.sin(a)*.16;
+  for(let i=0;i<48;i++){
+   const angle=i*2.399963+.7,rad=zone.r*(.12+(i%9)*.072),h=5+(i%6)*2.4,x=zone.x+Math.cos(angle)*rad,z=zone.z+Math.sin(angle)*rad;
+   if(Math.abs(x-zone.x)<28)continue;const crystal=cone(world,.9+(i%3)*.42,h,6,i%3?ice:deepIce,x,h/2,z);crystal.rotation.z=Math.sin(angle)*.18;
+   if(i%3===0)sphere(world,1,7,snow,x,.25,z,2.7,1.0,2.2);
   }
-  for(let i=0;i<7;i++){const a=i*2.399963,r=48+(i%3)*17;sphere(world,1,7,snow,zone.x+Math.cos(a)*r,.4,zone.z+Math.sin(a)*r,5+(i%3)*2,1.05,4+(i%2)*2);}
- }else{
+  for(let i=0;i<42;i++){
+   const angle=i*2.399963+1.1,rad=zone.r*(.18+(i%11)*.067),x=zone.x+Math.cos(angle)*rad,z=zone.z+Math.sin(angle)*rad;
+   sphere(world,1,7,snow,x,.35,z,4+(i%4)*2,1.0,3+(i%3)*1.5);
+  }
+ }else if(zone.id==='desert'){
   const duneA=mat('desertDuneA',0xe3c27e,.98),duneB=mat('desertDuneB',0xcda45e,.98),rock=mat('desertMesa',0xa77d4d,.96),cactus=mat('desertCactus',0x477b4d,.9);
-  for(let i=0;i<10;i++){
-   const a=i*2.399963,r=34+(i%4)*17,x=zone.x+Math.cos(a)*r,z=zone.z+Math.sin(a)*r;
-   sphere(world,1,8,i%2?duneA:duneB,x,.25,z,18+(i%3)*5,1.45,10+(i%4)*2);
+  for(let i=0;i<46;i++){
+   const angle=i*2.399963,rad=zone.r*(.12+(i%10)*.075),x=zone.x+Math.cos(angle)*rad,z=zone.z+Math.sin(angle)*rad;
+   if(Math.abs(z-zone.z)<32)continue;sphere(world,1,8,i%2?duneA:duneB,x,.35,z,22+(i%4)*5,1.7+(i%3)*.45,13+(i%5)*3);
   }
-  for(let i=0;i<7;i++){
-   const a=i*2.399963+.4,r=78+(i%3)*8,h=13+(i%4)*4,x=zone.x+Math.cos(a)*r,z=zone.z+Math.sin(a)*r;
-   const mesa=cone(world,8+(i%3)*2,h,6,rock,x,h/2,z);mesa.rotation.z=Math.sin(a)*.06;
+  for(let i=0;i<22;i++){
+   const angle=i*2.399963+.4,rad=zone.r*(.58+(i%5)*.07),h=17+(i%5)*5.5,x=zone.x+Math.cos(angle)*rad,z=zone.z+Math.sin(angle)*rad;
+   const mesa=cone(world,10+(i%3)*3,h,6,rock,x,h/2,z);mesa.rotation.z=Math.sin(angle)*.08;
   }
   function addCactus(x,z,size){
    cylinder(world,.48*size,.62*size,3.7*size,7,cactus,x,1.85*size,z);
@@ -655,9 +671,53 @@ function buildBiomeTerrain(zone){
    const armB=cylinder(world,.22*size,.25*size,1.35*size,6,cactus,x+.58*size,2.35*size,z);armB.rotation.z=.9;
    sphere(world,.11*size,6,whiteMat,x,3.75*size,z);
   }
-  for(let i=0;i<8;i++){const a=i*2.399963+.2,r=48+(i%4)*16;addCactus(zone.x+Math.cos(a)*r,zone.z+Math.sin(a)*r,.75+(i%3)*.16);}
+  for(let i=0;i<42;i++){
+   const angle=i*2.399963+.2,rad=zone.r*(.18+(i%9)*.075),x=zone.x+Math.cos(angle)*rad,z=zone.z+Math.sin(angle)*rad;
+   if(Math.abs(z-zone.z)<30)continue;addCactus(x,z,.78+(i%4)*.17);
+  }
+ }else{
+  const forestCanopy=mat('greenveilCanopy',0x214f2e),forestLight=mat('greenveilLight',0x477a3d);
+  for(let i=0;i<24;i++){
+   const angle=i*2.399963,rad=zone.r*(.48+(i%7)*.055),x=zone.x+Math.cos(angle)*rad,z=zone.z+Math.sin(angle)*rad;
+   const mound=sphere(world,1,7,i%3?forestCanopy:forestLight,x,.55,z,17+(i%4)*4,1.35,13+(i%3)*3);mound.rotation.y=angle;
+  }
+  for(let i=0;i<30;i++){
+   const angle=i*2.399963+.3,rad=zone.r*(.34+(i%8)*.068),x=zone.x+Math.cos(angle)*rad,z=zone.z+Math.sin(angle)*rad;
+   if(Math.abs(x-zone.x)<34||dungeonPoints.some(d=>Math.hypot(d.x-x,d.z-z)<24))continue;makeTree(x,z,.92+(i%4)*.12,false);
+  }
+  for(let i=0;i<15;i++){
+   const angle=i*2.399963+1.3,rad=zone.r*(.28+(i%7)*.075),x=zone.x+Math.cos(angle)*rad,z=zone.z+Math.sin(angle)*rad;
+   if(Math.abs(x-zone.x)<28)continue;makeRockNode(x,z,.82+(i%4)*.14);
+  }
+  for(let i=0;i<18;i++){
+   const angle=i*2.399963+.6,rad=zone.r*(.22+(i%8)*.073),x=zone.x+Math.cos(angle)*rad,z=zone.z+Math.sin(angle)*rad;
+   if(Math.abs(x-zone.x)<26)continue;makeHerbNode(x,z,'greenveil-herb:'+i);
+  }
+  for(let i=0;i<26;i++){
+   const angle=i*2.399963+2.1,rad=zone.r*(.12+(i%9)*.074),x=zone.x+Math.cos(angle)*rad,z=zone.z+Math.sin(angle)*rad;
+   if(Math.abs(x-zone.x)<25)continue;sphere(world,1,7,i%2?forestCanopy:forestLight,x,.7,z,1.8+(i%3)*.4,.9,1.6+(i%4)*.35);
+  }
  }
 }
+for(const zone of biomeZones)buildBiomeTerrain(zone);
+for(const zone of biomeZones){
+ for(let i=0;i<14;i++){
+  const angle=i*2.399963+.8,rad=zone.r*(.24+(i%7)*.065),x=zone.x+Math.cos(angle)*rad,z=zone.z+Math.sin(angle)*rad;
+  if(Math.abs(zone.id==='desert'?z-zone.z:x-zone.x)<30)continue;makeRockNode(x,z,.78+(i%4)*.12);
+ }
+ if(zone.id==='ice'||zone.id==='desert'){
+  for(let i=0;i<12;i++){
+   const angle=i*2.399963+1.6,rad=zone.r*(.3+(i%6)*.07),x=zone.x+Math.cos(angle)*rad,z=zone.z+Math.sin(angle)*rad;
+   if(Math.abs(zone.id==='desert'?z-zone.z:x-zone.x)<28)continue;makeOreNode(x,z,zone.id==='ice'?'gem':'iron',.82+(i%3)*.12);
+  }
+ }
+}
+function buildBiomeTrail(x,z,w,d,material=pathMat,rotation=0){
+ const trail=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material);trail.rotation.x=-Math.PI/2;trail.rotation.z=rotation;trail.position.set(x,.13,z);trail.receiveShadow=true;world.add(trail);
+}
+buildBiomeTrail(0,-440,16,720,cobbleMat);
+buildBiomeTrail(440,0,16,720,pathMat,Math.PI/2);
+buildBiomeTrail(0,440,16,720,cobbleMat);
 for(const zone of biomeZones)buildBiomeTerrain(zone);
 
 // Extra wilderness density:
@@ -855,9 +915,10 @@ for(let i=0;i<legacyMonsterSpawns.length;i++){const s=legacyMonsterSpawns[i],p=r
 const newMonsterSpawns=[['Harpy',-118,-36],['Harpy',104,74],['Boar',-98,68],['Boar',133,-21],['Wisp',40,-121],['Wisp',-48,132],['Golem',138,55],['Beast',-137,-8],['Goblin',-92,-104],['Slime',78,104],['Harpy',-25,-145],['Boar',147,30]];
 for(let i=0;i<newMonsterSpawns.length;i++){const s=newMonsterSpawns[i];makeMonster(s[0],s[1],s[2],'monster-new-'+i);}
 const biomeMonsterSpawns=[
- ['Frost Wolf',-320,-300,'ice-wolf-1'],['Frost Wolf',-450,-300,'ice-wolf-2'],['Ice Golem',-450,-400,'ice-golem-1'],['Snow Wisp',-385,-435,'ice-wisp-1'],
- ['Sand Scorpion',320,-300,'desert-scorpion-1'],['Sand Scorpion',450,-300,'desert-scorpion-2'],['Dune Stalker',450,-400,'desert-stalker-1'],['Sun Djinn',385,-435,'desert-djinn-1']
-];
+ ['Frost Wolf',-150,-560,'ice-wolf-1'],['Frost Wolf',155,-570,'ice-wolf-2'],['Ice Golem',-125,-760,'ice-golem-1'],['Snow Wisp',135,-735,'ice-wisp-1'],
+ ['Sand Scorpion',485,-145,'desert-scorpion-1'],['Sand Scorpion',770,145,'desert-scorpion-2'],['Dune Stalker',520,190,'desert-stalker-1'],['Sun Djinn',760,-195,'desert-djinn-1'],
+ ['Boar',-150,560,'forest-boar-1'],['Beast',155,570,'forest-beast-1'],['Golem',-135,760,'forest-golem-1'],['Harpy',145,750,'forest-harpy-1'],['Wisp',-255,630,'forest-wisp-1'],['Goblin',255,650,'forest-goblin-1'],['Slime',-80,850,'forest-slime-1'],['Boar',90,850,'forest-boar-2']
+ ];
 for(const [type,x,z,id] of biomeMonsterSpawns)makeMonster(type,x,z,'biome-'+id);
 // Har dungeon ke cave entrance par guards hain; unhein defeat kiye baghair cave unlock nahi hoti.
 const dungeonGuardTypes=[['Goblin','Beast'],['Boar','Harpy'],['Golem','Goblin'],['Wisp','Beast'],['Beast','Slime'],['Golem','Boar'],['Harpy','Goblin'],['Wisp','Harpy'],['Slime','Golem'],['Boar','Beast']];
@@ -942,13 +1003,21 @@ function drawWorldMap(canvas){
  const px=x=>cx+(x/WORLD_LIMIT)*s*.47, py=z=>cy+(z/WORLD_LIMIT)*s*.47;
  ctx.clearRect(0,0,w,h);
  const grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#244a3c');grad.addColorStop(1,'#102c32');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
- // Forest texture dots beyond the settlement.
- for(let i=0;i<360;i++){const a=i*2.399,r=100+(i%120)*4.55,x=px(Math.cos(a)*r),y=py(Math.sin(a)*r);ctx.fillStyle=i%3?'#477d48':'#729b50';ctx.globalAlpha=.48;ctx.beginPath();ctx.arc(x,y,Math.max(1,s*.0025),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
- // Ice and desert zones are marked separately from the green wilderness.
- for(const zone of biomeZones){const r=(zone.r/WORLD_LIMIT)*s*.47;ctx.globalAlpha=.62;ctx.fillStyle=zone.mapFill;ctx.beginPath();ctx.arc(px(zone.x),py(zone.z),r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=zone.id==='ice'?'#baf3ff':'#ffe0a0';ctx.lineWidth=Math.max(1,s*.004);ctx.stroke();ctx.fillStyle='#ffffff';ctx.font='bold '+Math.max(7,s*.026)+'px sans-serif';ctx.textAlign='center';ctx.fillText(zone.id==='ice'?'ICE':'DESERT',px(zone.x),py(zone.z));}
- // The irregular town wall and the four gate openings.
+ // Three large, equal-size territories have matching irregular outlines.
+ for(const zone of biomeZones){
+  ctx.beginPath();for(let i=0;i<=120;i++){const angle=i/120*Math.PI*2,rad=zoneBoundaryRadius(zone,angle),x=px(zone.x+Math.cos(angle)*rad),y=py(zone.z+Math.sin(angle)*rad);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();
+  ctx.globalAlpha=.78;ctx.fillStyle=zone.mapFill;ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle=zone.id==='ice'?'#c4f1ff':(zone.id==='desert'?'#ffe0a0':'#a9d989');ctx.lineWidth=Math.max(1,s*.0045);ctx.stroke();
+  ctx.fillStyle='#ffffff';ctx.font='bold '+Math.max(9,s*.032)+'px sans-serif';ctx.textAlign='center';
+  ctx.fillText(zone.id==='ice'?'FROSTREACH':(zone.id==='desert'?'SUNSCORCH':'GREENVEIL'),px(zone.x),py(zone.z));
+ }
+ ctx.strokeStyle='#d6c19a';ctx.lineWidth=s*.012;ctx.lineCap='round';ctx.beginPath();
+ ctx.moveTo(px(0),py(-82));ctx.lineTo(px(0),py(-980));
+ ctx.moveTo(px(82),py(0));ctx.lineTo(px(980),py(0));
+ ctx.moveTo(px(0),py(82));ctx.lineTo(px(0),py(980));ctx.stroke();
+ // The irregular town wall and its three biome gates.
  ctx.beginPath();wallPts.forEach((p,i)=>{const x=px(p.x),y=py(p.z);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.closePath();ctx.strokeStyle='#d4c49a';ctx.lineWidth=Math.max(2,s*.009);ctx.stroke();
- for(const [x,z] of [[0,-77],[0,77],[77,0],[-77,0]]){ctx.fillStyle='#f6d37b';ctx.beginPath();ctx.arc(px(x),py(z),s*.012,0,Math.PI*2);ctx.fill();}
+ for(const [x,z] of [[0,-77],[77,0],[0,77]]){ctx.fillStyle='#f6d37b';ctx.beginPath();ctx.arc(px(x),py(z),s*.012,0,Math.PI*2);ctx.fill();}
  // Main roads and central plaza.
  ctx.strokeStyle='#c5a77a';ctx.lineWidth=s*.018;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(px(0),py(-73));ctx.lineTo(px(0),py(73));ctx.moveTo(px(-73),py(0));ctx.lineTo(px(73),py(0));ctx.stroke();
  // Town Hall and individual buildings.
@@ -1111,7 +1180,7 @@ function wallCollision(x,z,includeResources=true,ignoreNpc=null,ignoreAnimal=nul
  // A narrow marked lane leads to each cave mouth. The cave mound and any
  // overlapping green mountain skirts remain solid everywhere outside this lane.
  const approachDungeon=dungeonPoints.find(d=>Math.abs(x-d.x)<3.45&&z>=d.z-5.5&&z<=d.z+3.7);
- const gateCorridor=((Math.abs(x)<10.9&&Math.abs(z)>66&&Math.abs(z)<111)||(Math.abs(z)<10.9&&Math.abs(x)>66&&Math.abs(x)<111));
+ const gateCorridor=((Math.abs(x)<9.5&&z< -66&&z> -1030)||(Math.abs(x)<9.5&&z>66&&z<1030)||(Math.abs(z)<9.5&&x>66&&x<1030));
  // Mountains, green ridges and dungeon mounds are visual scenery, not solid barriers.
  // Keep the original collision behavior for every other obstacle.
  for(const obstacle of solidCircles){
@@ -1245,7 +1314,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   for(const b of waterfallBits){if(b.isMesh&&b.geometry.type==='TorusGeometry'){b.rotation.z+=dt*.12;continue;}b.position.y-=dt*5.5;if(b.position.y<2)b.position.y=19;}
   windmill.hub.rotation.z+=dt*1.05;
   saveClock+=dt;if(saveClock>4){saveClock=0;saveGame();}
-  if(!player.inside&&player.pos.x>30&&player.pos.x<58&&player.pos.z>-65&&player.pos.z<-18)setLocation('Waterfall Ravine');else if(!player.inside&&insideTown(player.pos.x,player.pos.z))setLocation('Frontier Town');else if(player.inside)setLocation(currentRoom==='dungeon'?'Dungeon Interior':(currentRoom==='hall'?'Town Hall Interior':'House Interior'));else{const zone=biomeAt(player.pos.x,player.pos.z);setLocation(zone?zone.name:'Beyond the Town Walls');}
+  if(!player.inside&&player.pos.x>30&&player.pos.x<58&&player.pos.z>-65&&player.pos.z<-18)setLocation('Waterfall Ravine');else if(!player.inside&&insideTown(player.pos.x,player.pos.z))setLocation('Frontier Town');else if(player.inside)setLocation(currentRoom==='dungeon'?'Dungeon Interior':(currentRoom==='hall'?'Town Hall Interior':'House Interior'));else{const zone=biomeAt(player.pos.x,player.pos.z);setLocation(zone?zone.name:'Frontier Wilderness');}
  }
  renderer.render(scene,camera);
 }
